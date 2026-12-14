@@ -128,3 +128,1154 @@
     .card-title {
       font-size: 0.86rem; font-weight: 700; color: var(--text);
       margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Session Timer */
+    .session-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(135deg, rgba(249,115,22,0.12), rgba(22,25,32,0.95));
+      border: 1px solid rgba(249,115,22,0.32);
+    }
+    .session-time { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+    .session-meta { font-size: 0.72rem; color: var(--muted); }
+    .session-btns { display: flex; gap: 6px; }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 13px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-hover); }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: var(--green); color: #052e16; }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; border-radius: 8px; }
+
+    /* Days Strip */
+    .days-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 12px;
+    }
+    .day-pill {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 11px; padding: 8px 2px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .day-pill span { font-size: 0.72rem; font-weight: 700; }
+    .day-dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+    .day-pill.has-items .day-dot { background: var(--orange); }
+    .day-pill.all-done .day-dot { background: var(--green); }
+    .day-pill.active {
+      background: var(--orange-soft); border-color: var(--orange); color: #fff;
+    }
+
+    /* Group Filter Chips */
+    .chips-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+    /* Form Inputs */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-full { grid-column: 1 / -1; }
+    input, select {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 9px; padding: 9px 10px;
+      font-size: 0.82rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--orange); }
+
+    /* Progress Bar */
+    .progress-wrap { margin-bottom: 10px; }
+    .progress-head {
+      display: flex; justify-content: space-between; font-size: 0.74rem;
+      color: var(--muted); margin-bottom: 5px;
+    }
+    .progress-track {
+      height: 7px; background: var(--card-2); border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--orange), #fb923c);
+      width: 0%; transition: width 0.25s ease;
+    }
+
+    /* Exercise Item */
+    .ex-list { display: flex; flex-direction: column; gap: 8px; }
+    .ex-item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .ex-item.done { opacity: 0.62; border-color: rgba(34,197,94,0.35); }
+    .ex-check {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      border: 2px solid var(--orange); background: transparent; color: #fff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      font-weight: 800; font-size: 0.85rem;
+    }
+    .ex-item.done .ex-check { background: var(--green); border-color: var(--green); color: #052e16; }
+    .ex-body { flex: 1; min-width: 0; }
+    .ex-name { font-size: 0.88rem; font-weight: 700; margin-bottom: 3px; word-break: break-word; }
+    .ex-item.done .ex-name { text-decoration: line-through; }
+    .ex-tags { display: flex; flex-wrap: wrap; gap: 5px; font-size: 0.71rem; color: var(--muted); }
+    .tag {
+      background: rgba(255,255,255,0.05); padding: 2px 7px; border-radius: 6px;
+    }
+    .tag-orange { background: var(--orange-soft); color: #fdba74; }
+    .ex-del {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 1rem; padding: 4px;
+    }
+    .ex-del:hover { color: var(--red); }
+
+    /* Stats & Charts */
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 8px; text-align: center;
+    }
+    .kpi-val { font-size: 1.05rem; font-weight: 800; color: var(--orange); }
+    .kpi-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+    .week-bars {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+      align-items: end; height: 110px; padding-top: 18px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-val { font-size: 0.64rem; color: var(--muted); }
+    .bar-fill {
+      width: 100%; max-width: 28px; min-height: 6px; border-radius: 6px 6px 2px 2px;
+      background: var(--card-2); transition: height 0.25s;
+    }
+    .bar-fill.active { background: linear-gradient(180deg, #fb923c, var(--orange)); }
+    .bar-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 10px; background: var(--card-2); border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 6px; font-size: 0.78rem;
+    }
+
+    /* Fixed Rest Timer Bar */
+    .rest-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(22, 25, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      z-index: 40;
+    }
+    .rest-inner {
+      max-width: 480px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .rest-clock { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--orange); min-width: 58px; }
+    .rest-presets { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; width: 100%; max-width: 380px;
+    }
+
+    /* Adaptive Desktop Dashboard Layout (>= 850px) */
+    @media (min-width: 850px) {
+      .app-shell {
+        max-width: 1120px;
+        padding: 22px 28px;
+      }
+      .rest-inner {
+        max-width: 1120px;
+      }
+      .desktop-grid-2 {
+        display: grid;
+        grid-template-columns: 390px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .desktop-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .desktop-stats-grid .span-2 {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🔥</div>
+        <div>
+          <h1>Home Workout Pro</h1>
+          <span id="subtitleText">Smart Home & Cardio Tracker</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="streak-pill" title="Consecutive training days">
+          <span>⚡</span>
+          <span id="streakBadge">0 days</span>
+        </div>
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="btnLangEn" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="btnLangPt" onclick="setLang('pt')">PT</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Daily Motivational Quote -->
+    <div class="quote-card">
+      <div class="quote-text" id="quoteText"></div>
+      <button class="quote-refresh" onclick="nextQuote()" title="New quote">↻</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="workouts" onclick="switchTab('workouts')" id="tabWorkouts">Workouts</button>
+      <button class="nav-tab" data-tab="progress" onclick="switchTab('progress')" id="tabProgress">Stats & Weight</button>
+      <button class="nav-tab" data-tab="reminders" onclick="switchTab('reminders')" id="tabReminders">Reminders</button>
+    </nav>
+
+    <!-- TAB 1: WORKOUTS -->
+    <section class="view-section active" id="view-workouts">
+      <div class="desktop-grid-2">
+        <!-- Left Column on Desktop -->
+        <div>
+          <!-- General Session Stopwatch -->
+          <div class="card session-box">
+            <div>
+              <div class="session-meta" id="lblSessionTitle">TOTAL WORKOUT TIMER</div>
+              <div class="session-time" id="sessionClock">00:00:00</div>
+              <div class="session-meta" id="sessionStartInfo">--</div>
+            </div>
+            <div class="session-btns">
+              <button class="btn btn-primary btn-sm" id="btnSessionToggle" onclick="toggleSession()">Start</button>
+              <button class="btn btn-success btn-sm" id="btnSessionFinish" onclick="openFinishModal()" style="display:none;">Finish</button>
+            </div>
+          </div>
+
+          <!-- Week Days -->
+          <div class="days-grid" id="daysGrid"></div>
+
+          <!-- Add Exercise Card -->
+          <div class="card">
+            <div class="card-title">
+              <span id="lblAddExercise">Add Exercise / Activity</span>
+              <span style="font-size:0.72rem; color:var(--orange);" id="selectedDayLabel"></span>
+            </div>
+            <div class="form-grid">
+              <div class="form-full">
+                <input type="text" id="exName" placeholder="e.g., Push-ups, Stationary Bike, Shadow Boxing..." />
+              </div>
+              <select id="exGroup"></select>
+              <input type="text" id="exSetsReps" placeholder="Sets x Reps / Time (e.g. 4x12 or 30m)" />
+              <input type="text" id="exWeight" placeholder="Load (e.g. Bodyweight, 10kg)" />
+              <input type="number" id="exCalories" placeholder="Est. kcal (optional)" />
+              <div class="form-full">
+                <button class="btn btn-primary" style="width:100%;" onclick="addExercise()" id="btnAddEx">+ Add to Routine</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column on Desktop -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span id="lblDayRoutine">Day Routine</span>
+              <button class="btn btn-secondary btn-sm" onclick="resetDayChecks()" id="btnResetChecks">Reset Checks</button>
+            </div>
+
+            <!-- Muscle Group Filter -->
+            <div class="chips-scroll" id="groupFilterChips"></div>
+
+            <!-- Progress -->
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span id="lblCompletion">Completion</span>
+                <span id="progressText">0/0 (0%)</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+
+            <!-- Exercises List -->
+            <div class="ex-list" id="exerciseList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STATS & WEIGHT -->
+    <section class="view-section" id="view-progress">
+      <div class="desktop-stats-grid">
+        <!-- Weekly Consistency & Calories -->
+        <div class="card">
+          <div class="card-title">
+            <span id="lblWeeklyStats">Weekly Consistency & Watch Calories</span>
+            <button class="btn btn-secondary btn-sm" onclick="openManualLogModal()" id="btnManualLog">+ Log Session</button>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="kpi-val" id="kpiDaysTrained">0/7</div>
+              <div class="kpi-lbl" id="lblKpiDays">Days Active</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val" id="kpiTotalKcal">0</div>
+              <div class="kpi-lbl" id="lblKpiKcal">Weekly kcal</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-val" id="kpiBestStreak">0d</div>
+              <div class="kpi-lbl" id="lblKpiStreak">Best Streak</div>
+            </div>
+          </div>
+          <div style="font-size:0.74rem; color:var(--muted); margin-bottom:4px;" id="lblCalChart">Daily Calories Burned (Mon - Sun)</div>
+          <div class="week-bars" id="weeklyCalBars"></div>
+        </div>
+
+        <!-- Body Weight Tracker -->
+        <div class="card">
+          <div class="card-title">
+            <span id="lblWeightTracker">Body Weight Progress</span>
+            <span style="font-size:0.75rem; color:var(--orange);" id="weightDiffBadge">--</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input type="number" step="0.1" id="weightInput" placeholder="Weight (kg)" />
+            <button class="btn btn-primary" onclick="addWeight()" id="btnSaveWeight">Save</button>
+          </div>
+          <svg id="weightSvg" viewBox="0 0 320 120" style="width:100%; height:120px; background:var(--card-2); border-radius:10px; border:1px solid var(--border);"></svg>
+        </div>
+
+        <!-- Session History Log -->
+        <div class="card span-2">
+          <div class="card-title">
+            <span id="lblSessionHistory">Recent Workout Logs (Time & Calories)</span>
+          </div>
+          <div id="sessionHistoryList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REMINDERS & BACKUP -->
+    <section class="view-section" id="view-reminders">
+      <div class="desktop-stats-grid">
+        <div class="card">
+          <div class="card-title" id="lblNotifTitle">Daily Workout Reminder</div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="lblNotifDesc">
+            Set a daily alert or export a recurring calendar event (.ics) so your Samsung Galaxy Watch vibrates every day at workout time.
+          </p>
+          <div class="form-grid">
+            <input type="time" id="reminderTime" value="18:00" />
+            <button class="btn btn-primary" onclick="requestNotifPermission()" id="btnEnableNotif">Enable Alerts</button>
+            <button class="btn btn-secondary" onclick="testNotification()" id="btnTestNotif">Test Notification</button>
+            <button class="btn btn-secondary" onclick="downloadCalendarIcs()" id="btnExportIcs">Galaxy Watch .ICS</button>
+          </div>
+          <div style="font-size:0.74rem; color:var(--orange); margin-top:6px;" id="notifStatus"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="lblBackupTitle">Data Backup & Restore</div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="lblBackupDesc">
+            Your workouts, streak, and weight records are saved locally on your device. Export a backup file anytime.
+          </p>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="exportBackup()" id="btnExportJson">Export JSON</button>
+            <label class="btn btn-secondary" style="flex:1; cursor:pointer;" id="btnImportJson">
+              Import JSON
+              <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fixed Rest Timer Bar -->
+  <div class="rest-bar">
+    <div class="rest-inner">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:0.74rem; color:var(--muted); font-weight:700;" id="lblRest">REST</span>
+        <div class="rest-clock" id="restDisplay">01:00</div>
+      </div>
+      <div class="rest-presets">
+        <button class="btn btn-secondary btn-sm" onclick="startRest(30)">30s</button>
+        <button class="btn btn-secondary btn-sm" onclick="startRest(60)">60s</button>
+        <button class="btn btn-secondary btn-sm" onclick="startRest(90)">90s</button>
+        <button class="btn btn-secondary btn-sm" onclick="stopRest()" id="btnStopRest">Stop</button>
+        <button class="btn btn-secondary btn-sm" onclick="playBeep()" title="Test alarm sound">🔔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finish Session Modal -->
+  <div class="modal-backdrop" id="finishModal">
+    <div class="modal">
+      <div class="card-title" id="lblFinishModalTitle">Finish & Save Workout</div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="finishSummaryText"></p>
+      <label style="font-size:0.75rem; color:var(--muted); display:block; margin-bottom:4px;" id="lblWatchKcal">
+        Samsung Galaxy Watch Calories (kcal)
+      </label>
+      <input type="number" id="finishCaloriesInput" placeholder="e.g. 320" style="margin-bottom:10px;" />
+      <input type="text" id="finishNoteInput" placeholder="Activity (e.g. Upper Body, Boxing, Bike)" style="margin-bottom:12px;" />
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeFinishModal()" id="btnCancelFinish">Cancel</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="confirmFinishSession()" id="btnConfirmFinish">Save Log</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Safe Storage Wrapper (prevents sandbox SecurityError)
+    const memStore = {};
+    const safeStorage = {
+      get(key) {
+        try { return localStorage.getItem(key); } catch (e) { return memStore[key] || null; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) { memStore[key] = val; }
+      }
+    };
+
+    const I18N = {
+      en: {
+        subtitle: "Smart Home & Cardio Tracker",
+        days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        fullDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        tabs: { workouts: "Workouts", progress: "Stats & Weight", reminders: "Reminders" },
+        sessionTitle: "TOTAL WORKOUT TIMER",
+        start: "Start", pause: "Pause", resume: "Resume", finish: "Finish",
+        addExercise: "Add Exercise / Activity",
+        exNamePh: "e.g., Push-ups, Stationary Bike, Boxing...",
+        setsPh: "Sets x Reps / Time (e.g. 4x12 or 30m)",
+        weightPh: "Load (Bodyweight, 10kg)",
+        kcalPh: "Est. kcal (optional)",
+        addBtn: "+ Add to Routine",
+        dayRoutine: "Day Routine",
+        resetChecks: "Reset Checks",
+        completion: "Completion",
+        allGroups: "All",
+        groups: [
+          "Chest", "Back", "Shoulders", "Biceps", "Triceps",
+          "Quadriceps", "Hamstrings & Glutes", "Calves", "Abs / Core",
+          "Walking", "Stationary Bike", "Boxing / Martial Arts", "Cardio / HIIT", "Full Body"
+        ],
+        emptyList: "No exercises added for this day yet. Build your home workout above!",
+        weeklyStats: "Weekly Consistency & Watch Calories",
+        manualLog: "+ Log Session",
+        kpiDays: "Days Active",
+        kpiKcal: "Weekly kcal",
+        kpiStreak: "Best Streak",
+        calChart: "Daily Calories Burned (Mon - Sun)",
+        weightTracker: "Body Weight Progress",
+        weightInputPh: "Weight (kg)",
+        save: "Save",
+        sessionHistory: "Recent Workout Logs (Time & Calories)",
+        noLogs: "No completed sessions recorded yet.",
+        notifTitle: "Daily Workout Reminder",
+        notifDesc: "Set a daily alert or export a recurring calendar event (.ics) so your Samsung Galaxy Watch vibrates every day at workout time.",
+        enableNotif: "Enable Alerts",
+        testNotif: "Test Notification",
+        exportIcs: "Galaxy Watch .ICS",
+        backupTitle: "Data Backup & Restore",
+        backupDesc: "Your workouts, streak, and weight records are saved locally on your device. Export a backup file anytime.",
+        exportJson: "Export JSON",
+        importJson: "Import JSON",
+        rest: "REST",
+        stop: "Stop",
+        finishModalTitle: "Finish & Save Workout",
+        watchKcal: "Samsung Galaxy Watch Calories (kcal)",
+        cancel: "Cancel",
+        saveLog: "Save Log",
+        streakUnit: "days",
+        quotes: [
+          "Discipline is choosing between what you want now and what you want most.",
+          "A 20-minute home workout beats zero minutes on the couch. Keep your streak alive!",
+          "Consistency builds strength. Show up today, even if it's just a brisk walk.",
+          "Your future self will thank you for not quitting today.",
+          "Small daily wins compound into unstoppable results."
+        ]
+      },
+      pt: {
+        subtitle: "Treinos em Casa, Cardio & Watch",
+        days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
+        fullDays: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"],
+        tabs: { workouts: "Treinos", progress: "Evolução & Peso", reminders: "Lembretes" },
+        sessionTitle: "CRONÔMETRO GERAL DO TREINO",
+        start: "Iniciar", pause: "Pausar", resume: "Retomar", finish: "Finalizar",
+        addExercise: "Adicionar Exercício / Atividade",
+        exNamePh: "Ex: Flexão, Bicicleta Ergométrica, Boxe...",
+        setsPh: "Séries x Reps / Tempo (ex: 4x12 ou 30m)",
+        weightPh: "Carga (Peso do corpo, 10kg)",
+        kcalPh: "Calorias est. (opcional)",
+        addBtn: "+ Adicionar ao Treino",
+        dayRoutine: "Ficha do Dia",
+        resetChecks: "Zerar Checks",
+        completion: "Conclusão",
+        allGroups: "Todos",
+        groups: [
+          "Peito", "Costas", "Ombros", "Bíceps", "Tríceps",
+          "Quadríceps", "Posterior e Glúteos", "Panturrilha", "Abdômen / Core",
+          "Caminhada", "Bicicleta Ergométrica", "Boxe / Lutas", "Cardio / HIIT", "Corpo Todo"
+        ],
+        emptyList: "Nenhum exercício cadastrado neste dia. Monte seu treino acima!",
+        weeklyStats: "Consistência Semanal & Calorias Watch",
+        manualLog: "+ Registrar Treino",
+        kpiDays: "Dias Treinados",
+        kpiKcal: "kcal na Semana",
+        kpiStreak: "Maior Ofensiva",
+        calChart: "Calorias Queimadas por Dia (Seg - Dom)",
+        weightTracker: "Evolução do Peso Corporal",
+        weightInputPh: "Peso (kg)",
+        save: "Salvar",
+        sessionHistory: "Histórico de Treinos (Horário & Calorias)",
+        noLogs: "Nenhum treino finalizado registrado ainda.",
+        notifTitle: "Lembrete Diário de Treino",
+        notifDesc: "Ative os avisos no navegador ou exporte um evento recorrente (.ics) para vibrar direto no seu Samsung Galaxy Watch todos os dias.",
+        enableNotif: "Ativar Alertas",
+        testNotif: "Testar Aviso",
+        exportIcs: "Agenda Watch .ICS",
+        backupTitle: "Backup e Restauração",
+        backupDesc: "Seus treinos, ofensiva e registros de peso ficam salvos no aparelho. Exporte um backup quando quiser.",
+        exportJson: "Exportar JSON",
+        importJson: "Importar JSON",
+        rest: "DESCANSO",
+        stop: "Parar",
+        finishModalTitle: "Finalizar & Salvar Treino",
+        watchKcal: "Calorias do Samsung Galaxy Watch (kcal)",
+        cancel: "Cancelar",
+        saveLog: "Salvar Registro",
+        streakUnit: "dias",
+        quotes: [
+          "Disciplina é escolher entre o que você quer agora e o que você mais quer na vida.",
+          "20 minutos de treino em casa vencem zero minutos no sofá. Não quebre sua ofensiva!",
+          "Constância constrói resultado. Faça sua parte hoje, nem que seja uma caminhada.",
+          "Seu eu do futuro vai agradecer por você não ter desistido hoje.",
+          "Pequenas vitórias diárias se transformam em resultados imparáveis."
+        ]
+      }
+    };
+
+    // App State
+    const STORAGE_KEY = "home_workout_pro_v2";
+    let state = {
+      lang: "en",
+      selectedDay: (new Date().getDay() + 6) % 7, // Mon=0 .. Sun=6
+      filterGroup: "ALL",
+      quoteIdx: new Date().getDate() % 5,
+      bestStreak: 0,
+      exercises: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+      logs: [], // { dateISO, dayIdx, startTime, durationSec, calories, label }
+      weights: [] // { dateISO, kg }
+    };
+
+    function loadState() {
+      const raw = safeStorage.get(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        } catch (e) {}
+      }
+    }
+
+    function saveState() {
+      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Audio Beep (Web Audio API)
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.22, 0.44].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.17);
+        });
+      } catch (e) {}
+    }
+
+    // Rest Timer
+    let restSec = 60;
+    let restInterval = null;
+
+    function updateRestDisplay() {
+      const m = String(Math.floor(restSec / 60)).padStart(2, "0");
+      const s = String(restSec % 60).padStart(2, "0");
+      document.getElementById("restDisplay").textContent = `${m}:${s}`;
+    }
+
+    function startRest(seconds) {
+      stopRest();
+      restSec = seconds;
+      updateRestDisplay();
+      restInterval = setInterval(() => {
+        restSec--;
+        updateRestDisplay();
+        if (restSec <= 0) {
+          stopRest();
+          playBeep();
+        }
+      }, 1000);
+    }
+
+    function stopRest() {
+      if (restInterval) clearInterval(restInterval);
+      restInterval = null;
+    }
+
+    // Session Stopwatch
+    let sessionRunning = false;
+    let sessionSec = 0;
+    let sessionStartStr = "--";
+    let sessionInterval = null;
+    let isManualModal = false;
+
+    function formatHMS(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function toggleSession() {
+      const t = I18N[state.lang];
+      const btn = document.getElementById("btnSessionToggle");
+      const finBtn = document.getElementById("btnSessionFinish");
+
+      if (!sessionRunning) {
+        if (sessionSec === 0) {
+          const now = new Date();
+          sessionStartStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          document.getElementById("sessionStartInfo").textContent = `Start: ${sessionStartStr}`;
+        }
+        sessionRunning = true;
+        btn.textContent = t.pause;
+        finBtn.style.display = "inline-flex";
+        sessionInterval = setInterval(() => {
+          sessionSec++;
+          document.getElementById("sessionClock").textContent = formatHMS(sessionSec);
+        }, 1000);
+      } else {
+        sessionRunning = false;
+        clearInterval(sessionInterval);
+        btn.textContent = t.resume;
+      }
+    }
+
+    function openFinishModal() {
+      isManualModal = false;
+      const t = I18N[state.lang];
+      const dayItems = state.exercises[state.selectedDay] || [];
+      const suggestedKcal = dayItems
+        .filter((x) => x.done && x.calories)
+        .reduce((acc, x) => acc + Number(x.calories || 0), 0);
+
+      document.getElementById("finishSummaryText").textContent =
+        `${t.fullDays[state.selectedDay]} • ${sessionStartStr} • ${formatHMS(sessionSec)}`;
+      document.getElementById("finishCaloriesInput").value = suggestedKcal || "";
+      document.getElementById("finishNoteInput").value = t.fullDays[state.selectedDay];
+      document.getElementById("finishModal").classList.add("open");
+    }
+
+    function openManualLogModal() {
+      isManualModal = true;
+      const t = I18N[state.lang];
+      const now = new Date();
+      sessionStartStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      sessionSec = 1800;
+      document.getElementById("finishSummaryText").textContent = `${t.fullDays[state.selectedDay]} (30 min)`;
+      document.getElementById("finishCaloriesInput").value = "";
+      document.getElementById("finishNoteInput").value = "";
+      document.getElementById("finishModal").classList.add("open");
+    }
+
+    function closeFinishModal() {
+      document.getElementById("finishModal").classList.remove("open");
+    }
+
+    function confirmFinishSession() {
+      const kcal = Number(document.getElementById("finishCaloriesInput").value) || 0;
+      const label = document.getElementById("finishNoteInput").value.trim() || I18N[state.lang].fullDays[state.selectedDay];
+      const todayISO = new Date().toISOString().slice(0, 10);
+
+      state.logs.unshift({
+        dateISO: todayISO,
+        dayIdx: state.selectedDay,
+        startTime: sessionStartStr === "--" ? "18:00" : sessionStartStr,
+        durationSec: sessionSec || 1800,
+        calories: kcal,
+        label
+      });
+
+      // Reset stopwatch
+      sessionRunning = false;
+      clearInterval(sessionInterval);
+      sessionSec = 0;
+      sessionStartStr = "--";
+      document.getElementById("sessionClock").textContent = "00:00:00";
+      document.getElementById("sessionStartInfo").textContent = "--";
+      document.getElementById("btnSessionToggle").textContent = I18N[state.lang].start;
+      document.getElementById("btnSessionFinish").style.display = "none";
+
+      closeFinishModal();
+      saveState();
+      renderAll();
+    }
+
+    // Streak Calculation
+    function calculateStreak() {
+      const uniqueDates = [...new Set(state.logs.map((l) => l.dateISO))].sort().reverse();
+      if (uniqueDates.length === 0) return 0;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (uniqueDates[0] !== today && uniqueDates[0] !== yesterday) return 0;
+
+      let streak = 1;
+      for (let i = 1; i < uniqueDates.length; i++) {
+        const prev = new Date(uniqueDates[i - 1]);
+        const curr = new Date(uniqueDates[i]);
+        const diffDays = Math.round((prev - curr) / 86400000);
+        if (diffDays === 1) streak++;
+        else break;
+      }
+      if (streak > state.bestStreak) state.bestStreak = streak;
+      return streak;
+    }
+
+    // Exercises CRUD
+    function addExercise() {
+      const name = document.getElementById("exName").value.trim();
+      if (!name) return;
+      const groupIdx = Number(document.getElementById("exGroup").value) || 0;
+      const setsReps = document.getElementById("exSetsReps").value.trim() || "3x12";
+      const weight = document.getElementById("exWeight").value.trim() || "Bodyweight";
+      const calories = Number(document.getElementById("exCalories").value) || 0;
+
+      if (!state.exercises[state.selectedDay]) state.exercises[state.selectedDay] = [];
+      state.exercises[state.selectedDay].push({
+        id: Date.now(),
+        name,
+        groupIdx,
+        setsReps,
+        weight,
+        calories,
+        done: false
+      });
+
+      document.getElementById("exName").value = "";
+      document.getElementById("exSetsReps").value = "";
+      document.getElementById("exWeight").value = "";
+      document.getElementById("exCalories").value = "";
+
+      saveState();
+      renderWorkouts();
+    }
+
+    function toggleExercise(id) {
+      const list = state.exercises[state.selectedDay] || [];
+      const item = list.find((x) => x.id === id);
+      if (item) item.done = !item.done;
+      saveState();
+      renderWorkouts();
+    }
+
+    function deleteExercise(id) {
+      state.exercises[state.selectedDay] = (state.exercises[state.selectedDay] || []).filter((x) => x.id !== id);
+      saveState();
+      renderWorkouts();
+    }
+
+    function resetDayChecks() {
+      (state.exercises[state.selectedDay] || []).forEach((x) => (x.done = false));
+      saveState();
+      renderWorkouts();
+    }
+
+    // Weight Tracker
+    function addWeight() {
+      const val = parseFloat(document.getElementById("weightInput").value);
+      if (!val || val <= 0) return;
+      const todayISO = new Date().toISOString().slice(0, 10);
+      state.weights.push({ dateISO: todayISO, kg: val });
+      document.getElementById("weightInput").value = "";
+      saveState();
+      renderStats();
+    }
+
+    function renderWeightChart() {
+      const svg = document.getElementById("weightSvg");
+      const badge = document.getElementById("weightDiffBadge");
+      const data = state.weights.slice(-10);
+
+      if (data.length === 0) {
+        badge.textContent = "--";
+        svg.innerHTML = `<text x="160" y="64" text-anchor="middle" fill="#9ca3af" font-size="12">No weight entries yet</text>`;
+        return;
+      }
+
+      const first = data[0].kg;
+      const last = data[data.length - 1].kg;
+      const diff = (last - first).toFixed(1);
+      badge.textContent = `${last} kg (${diff > 0 ? "+" : ""}${diff} kg)`;
+
+      if (data.length === 1) {
+        svg.innerHTML = `<circle cx="160" cy="60" r="5" fill="#f97316"/><text x="160" y="45" text-anchor="middle" fill="#f3f4f6" font-size="12" font-weight="bold">${last} kg</text>`;
+        return;
+      }
+
+      const min = Math.min(...data.map((d) => d.kg)) - 1;
+      const max = Math.max(...data.map((d) => d.kg)) + 1;
+      const pts = data.map((d, i) => {
+        const x = 24 + (i * (272 / (data.length - 1)));
+        const y = 96 - ((d.kg - min) / (max - min)) * 72;
+        return { x, y, kg: d.kg };
+      });
+
+      const poly = pts.map((p) => `${p.x},${p.y}`).join(" ");
+      const circles = pts
+        .map(
+          (p) =>
+            `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#f97316"/><text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="#e5e7eb" font-size="10">${p.kg}</text>`
+        )
+        .join("");
+
+      svg.innerHTML = `<polyline fill="none" stroke="#f97316" stroke-width="2.5" points="${poly}"/>${circles}`;
+    }
+
+    // Notifications & ICS Calendar
+    function requestNotifPermission() {
+      const status = document.getElementById("notifStatus");
+      if (!("Notification" in window)) {
+        status.textContent = "Notifications not supported in this browser.";
+        return;
+      }
+      Notification.requestPermission().then((perm) => {
+        status.textContent = `Permission: ${perm}`;
+      });
+    }
+
+    function testNotification() {
+      const t = I18N[state.lang];
+      const msg = t.quotes[state.quoteIdx];
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Home Workout Pro 🔥", { body: msg });
+      } else {
+        alert("Home Workout Pro 🔥\n\n" + msg);
+      }
+    }
+
+    function downloadCalendarIcs() {
+      const timeVal = document.getElementById("reminderTime").value || "18:00";
+      const [hh, mm] = timeVal.split(":");
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//HomeWorkoutPro//PWA//EN",
+        "BEGIN:VEVENT",
+        `DTSTART:${y}${m}${d}T${hh}${mm}00`,
+        `DTEND:${y}${m}${d}T${hh}${String(Math.min(59, Number(mm) + 30)).padStart(2, "0")}00`,
+        "RRULE:FREQ=DAILY",
+        "SUMMARY:Home Workout Pro - Time to Train!",
+        "DESCRIPTION:Keep your daily streak alive! Open Home Workout Pro.",
+        "BEGIN:VALARM",
+        "TRIGGER:-PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Workout Reminder",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "workout-reminder.ics";
+      a.click();
+    }
+
+    // JSON Backup
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `home-workout-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          state = { ...state, ...imported };
+          saveState();
+          renderAll();
+        } catch (err) {
+          alert("Invalid backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // UI Navigation & Language
+    function setLang(lang) {
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function nextQuote() {
+      state.quoteIdx = (state.quoteIdx + 1) % I18N[state.lang].quotes.length;
+      renderHeader();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      if (tab === "progress") renderStats();
+    }
+
+    // Render Functions
+    function renderHeader() {
+      const t = I18N[state.lang];
+      document.getElementById("btnLangEn").classList.toggle("active", state.lang === "en");
+      document.getElementById("btnLangPt").classList.toggle("active", state.lang === "pt");
+      document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("quoteText").textContent = `"${t.quotes[state.quoteIdx]}"`;
+
+      const streak = calculateStreak();
+      document.getElementById("streakBadge").textContent = `${streak} ${t.streakUnit}`;
+
+      document.getElementById("tabWorkouts").textContent = t.tabs.workouts;
+      document.getElementById("tabProgress").textContent = t.tabs.progress;
+      document.getElementById("tabReminders").textContent = t.tabs.reminders;
+      document.getElementById("lblRest").textContent = t.rest;
+      document.getElementById("btnStopRest").textContent = t.stop;
+    }
+
+    function renderWorkouts() {
+      const t = I18N[state.lang];
+      document.getElementById("lblSessionTitle").textContent = t.sessionTitle;
+      if (!sessionRunning && sessionSec === 0) {
+        document.getElementById("btnSessionToggle").textContent = t.start;
+      }
+      document.getElementById("btnSessionFinish").textContent = t.finish;
+      document.getElementById("lblAddExercise").textContent = t.addExercise;
+      document.getElementById("selectedDayLabel").textContent = t.fullDays[state.selectedDay];
+      document.getElementById("exName").placeholder = t.exNamePh;
+      document.getElementById("exSetsReps").placeholder = t.setsPh;
+      document.getElementById("exWeight").placeholder = t.weightPh;
+      document.getElementById("exCalories").placeholder = t.kcalPh;
+      document.getElementById("btnAddEx").textContent = t.addBtn;
+      document.getElementById("lblDayRoutine").textContent = `${t.dayRoutine} (${t.fullDays[state.selectedDay]})`;
+      document.getElementById("btnResetChecks").textContent = t.resetChecks;
+      document.getElementById("lblCompletion").textContent = t.completion;
+
+      // Days strip
+      const daysGrid = document.getElementById("daysGrid");
+      daysGrid.innerHTML = t.days
+        .map((dName, idx) => {
+          const items = state.exercises[idx] || [];
+          const hasItems = items.length > 0;
+          const allDone = hasItems && items.every((x) => x.done);
+          return `
+            <button class="day-pill ${state.selectedDay === idx ? "active" : ""} ${hasItems ? "has-items" : ""} ${allDone ? "all-done" : ""}"
+              onclick="state.selectedDay=${idx}; renderWorkouts();">
+              <span>${dName}</span>
+              <div class="day-dot"></div>
+            </button>`;
+        })
+        .join("");
+
+      // Group Select
+      const exGroup = document.getElementById("exGroup");
+      const currentVal = exGroup.value || "0";
+      exGroup.innerHTML = t.groups.map((g, i) => `<option value="${i}">${g}</option>`).join("");
+      exGroup.value = currentVal;
+
+      // Filter Chips
+      const chips = document.getElementById("groupFilterChips");
+      chips.innerHTML =
+        `<button class="chip ${state.filterGroup === "ALL" ? "active" : ""}" onclick="state.filterGroup='ALL'; renderWorkouts();">${t.allGroups}</button>` +
+        t.groups
+          .map(
+            (g, i) =>
+              `<button class="chip ${state.filterGroup === String(i) ? "active" : ""}" onclick="state.filterGroup='${i}'; renderWorkouts();">${g}</button>`
+          )
+          .join("");
+
+      // Exercise list & progress
+      const allDayItems = state.exercises[state.selectedDay] || [];
+      const doneCount = allDayItems.filter((x) => x.done).length;
+      const pct = allDayItems.length ? Math.round((doneCount / allDayItems.length) * 100) : 0;
+      document.getElementById("progressText").textContent = `${doneCount}/${allDayItems.length} (${pct}%)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      const filtered =
+        state.filterGroup === "ALL"
+          ? allDayItems
+          : allDayItems.filter((x) => String(x.groupIdx) === state.filterGroup);
+
+      const listEl = document.getElementById("exerciseList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:22px 10px; color:var(--muted); font-size:0.82rem;">${t.emptyList}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          (item) => `
+          <div class="ex-item ${item.done ? "done" : ""}">
+            <button class="ex-check" onclick="toggleExercise(${item.id})">${item.done ? "✓" : ""}</button>
+            <div class="ex-body">
+              <div class="ex-name">${item.name}</div>
+              <div class="ex-tags">
+                <span class="tag tag-orange">${t.groups[item.groupIdx] || t.groups[0]}</span>
+                <span class="tag">${item.setsReps}</span>
+                <span class="tag">${item.weight}</span>
+                ${item.calories ? `<span class="tag">🔥 ${item.calories} kcal</span>` : ""}
+              </div>
+            </div>
+            <button class="ex-del" onclick="deleteExercise(${item.id})" title="Delete">✕</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderStats() {
+      const t = I18N[state.lang];
+      document.getElementById("lblWeeklyStats").textContent = t.weeklyStats;
+      document.getElementById("btnManualLog").textContent = t.manualLog;
+      document.getElementById("lblKpiDays").textContent = t.kpiDays;
+      document.getElementById("lblKpiKcal").textContent = t.kpiKcal;
+      document.getElementById("lblKpiStreak").textContent = t.kpiStreak;
+      document.getElementById("lblCalChart").textContent = t.calChart;
+      document.getElementById("lblWeightTracker").textContent = t.weightTracker;
+      document.getElementById("weightInput").placeholder = t.weightInputPh;
+      document.getElementById("btnSaveWeight").textContent = t.save;
+      document.getElementById("lblSessionHistory").textContent = t.sessionHistory;
+
+      // Current week logs (last 7 days)
+      const sevenDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+      const recentLogs = state.logs.filter((l) => l.dateISO >= sevenDaysAgo);
+      const activeDaysCount = new Set(recentLogs.map((l) => l.dateISO)).size;
+      const weeklyKcal = recentLogs.reduce((acc, l) => acc + (Number(l.calories) || 0), 0);
+      calculateStreak();
+
+      document.getElementById("kpiDaysTrained").textContent = `${activeDaysCount}/7`;
+      document.getElementById("kpiTotalKcal").textContent = weeklyKcal;
+      document.getElementById("kpiBestStreak").textContent = `${state.bestStreak}d`;
+
+      // Daily calorie bars Mon..Sun
+      const kcalByDay = [0, 0, 0, 0, 0, 0, 0];
+      recentLogs.forEach((l) => {
+        if (l.dayIdx >= 0 && l.dayIdx <= 6) kcalByDay[l.dayIdx] += Number(l.calories) || 0;
+      });
+      const maxKcal = Math.max(100, ...kcalByDay);
+      document.getElementById("weeklyCalBars").innerHTML = t.days
+        .map((dName, idx) => {
+          const val = kcalByDay[idx];
+          const hPct = Math.max(8, Math.round((val / maxKcal) * 75));
+          return `
+            <div class="bar-col">
+              <div class="bar-val">${val || ""}</div>
+              <div class="bar-fill ${val > 0 ? "active" : ""}" style="height:${hPct}px;"></div>
+              <div class="bar-lbl">${dName}</div>
+            </div>`;
+        })
+        .join("");
+
+      renderWeightChart();
+
+      // History list
+      const histEl = document.getElementById("sessionHistoryList");
+      if (state.logs.length === 0) {
+        histEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem;">${t.noLogs}</div>`;
+      } else {
+        histEl.innerHTML = state.logs
+          .slice(0, 15)
+          .map(
+            (l) => `
+            <div class="history-item">
+              <div>
+                <strong>${l.label}</strong>
+                <div style="color:var(--muted); font-size:0.72rem;">${l.dateISO} • ${l.startTime} (${Math.round(l.durationSec / 60)} min)</div>
+              </div>
+              <span class="tag tag-orange">🔥 ${l.calories} kcal</span>
+            </div>`
+          )
+          .join("");
+      }
+    }
+
+    function renderReminders() {
+      const t = I18N[state.lang];
+      document.getElementById("lblNotifTitle").textContent = t.notifTitle;
+      document.getElementById("lblNotifDesc").textContent = t.notifDesc;
+      document.getElementById("btnEnableNotif").textContent = t.enableNotif;
+      document.getElementById("btnTestNotif").textContent = t.testNotif;
+      document.getElementById("btnExportIcs").textContent = t.exportIcs;
+      document.getElementById("lblBackupTitle").textContent = t.backupTitle;
+      document.getElementById("lblBackupDesc").textContent = t.backupDesc;
+      document.getElementById("btnExportJson").textContent = t.exportJson;
+      document.getElementById("lblFinishModalTitle").textContent = t.finishModalTitle;
+      document.getElementById("lblWatchKcal").textContent = t.watchKcal;
+      document.getElementById("btnCancelFinish").textContent = t.cancel;
+      document.getElementById("btnConfirmFinish").textContent = t.saveLog;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderWorkouts();
+      renderStats();
+      renderReminders();
+    }
+
+    // Register Service Worker if available
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
