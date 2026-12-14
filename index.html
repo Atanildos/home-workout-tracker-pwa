@@ -292,26 +292,47 @@
       padding: 18px; width: 100%; max-width: 380px;
     }
 
-    /* Adaptive Desktop Dashboard Layout (>= 850px) */
+   /* Adaptive Desktop Dashboard Layout (>= 850px) */
     @media (min-width: 850px) {
       .app-shell {
-        max-width: 1120px;
-        padding: 22px 28px;
+        max-width: 980px;
+        padding: 24px 28px;
       }
       .rest-inner {
-        max-width: 1120px;
+        max-width: 980px;
       }
       .desktop-grid-2 {
         display: grid;
-        grid-template-columns: 390px 1fr;
-        gap: 18px;
-        align-items: start;
+        grid-template-columns: 380px minmax(0, 1fr);
+        gap: 20px;
+        align-items: stretch;
+      }
+      .desktop-grid-2 > div:last-child {
+        display: flex;
+        flex-direction: column;
+      }
+      .desktop-grid-2 > div:last-child > .card {
+        flex: 1;
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .desktop-grid-2 .ex-list {
+        flex: 1;
+        justify-content: center;
+      }
+      .desktop-grid-2 .chips-scroll {
+        flex-wrap: wrap;
+        overflow-x: visible;
       }
       .desktop-stats-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 18px;
-        align-items: start;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: stretch;
+      }
+      .desktop-stats-grid > .card {
+        margin-bottom: 0;
       }
       .desktop-stats-grid .span-2 {
         grid-column: 1 / -1;
