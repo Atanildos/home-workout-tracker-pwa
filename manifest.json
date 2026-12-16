@@ -3,15 +3,21 @@
   "short_name": "Workout Pro",
   "description": "Progressive Web App for organizing home workouts, cardio sessions, daily streaks, and weight & calorie analytics.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0d0f12",
   "theme_color": "#f97316",
-  "orientation": "portrait",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230d0f12'/%3E%3Ccircle cx='256' cy='256' r='200' fill='%23f97316' fill-opacity='0.15'/%3E%3Cpath d='M156 216h32v80h-32zm168 0h32v80h-32zm-136 28h136v24H188zm-64-12h24v48h-24zm240 0h24v48h-24z' fill='%23f97316'/%3E%3C/svg%3E",
+      "src": "https://cdn-icons-png.flaticon.com/192/2964/2964514.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2964/2964514.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
