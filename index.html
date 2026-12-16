@@ -48,6 +48,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -61,14 +62,29 @@
     .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
     .brand span { font-size: 0.72rem; color: var(--muted); display: block; }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .streak-pill {
       display: flex; align-items: center; gap: 5px;
       background: linear-gradient(135deg, rgba(249,115,22,0.22), rgba(234,88,12,0.08));
       border: 1px solid rgba(249,115,22,0.4);
       padding: 6px 10px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; color: #fdba74;
+      font-size: 0.76rem; font-weight: 700; color: #fdba74;
+    }
+
+    .auth-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 5px 10px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .auth-pill:hover { border-color: var(--orange); }
+    .auth-avatar {
+      width: 18px; height: 18px; border-radius: 50%; object-fit: cover;
+    }
+    .sync-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      display: inline-block;
     }
 
     .lang-toggle {
@@ -101,7 +117,7 @@
       cursor: pointer; font-size: 0.85rem;
     }
 
-    /* Main Tabs (2 Tabs) */
+    /* Main Tabs */
     .nav-tabs {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
       background: var(--card); padding: 5px; border-radius: 12px;
@@ -305,7 +321,7 @@
       padding: 18px; width: 100%; max-width: 380px;
     }
 
-    /* Adaptive Desktop Dashboard Layout (>= 850px) */
+    /* Full-Width Adaptive Desktop Dashboard Layout (>= 850px) */
     @media (min-width: 850px) {
       .app-shell {
         max-width: 100%;
@@ -366,6 +382,9 @@
         </div>
       </div>
       <div class="top-actions">
+        <button class="auth-pill" id="btnAuth" onclick="handleAuthClick()">
+          <span id="authLabel">Sign in with Google</span>
+        </button>
         <div class="streak-pill" title="Consecutive training days">
           <span>⚡</span>
           <span id="streakBadge">0 days</span>
@@ -568,7 +587,30 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCr6RxR4fGwhNfsrDpwIeETne2CRM01kck",
+      authDomain: "home-workout-pro-67aa6.firebaseapp.com",
+      projectId: "home-workout-pro-67aa6",
+      storageBucket: "home-workout-pro-67aa6.firebasestorage.app",
+      messagingSenderId: "703303884421",
+      appId: "1:703303884421:web:4d0939a1b6f0a758a7d3ec",
+      measurementId: "G-YSN1SG778L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let isRemoteUpdate = false;
+
     // Safe Storage Wrapper
     const memStore = {};
     const safeStorage = {
@@ -580,12 +622,13 @@
       }
     };
 
-    // Indices >= 9 are Cardio modalities (Time + Calories only)
     const CARDIO_START_INDEX = 9;
 
     const I18N = {
       en: {
         subtitle: "Smart Home & Cardio Tracker",
+        signIn: "Sign in with Google",
+        signOutConfirm: "Sign out of cloud sync?",
         days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
         fullDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
         tabs: { workouts: "Workouts", progress: "Stats & Weight" },
@@ -643,6 +686,8 @@
       },
       pt: {
         subtitle: "Treinos em Casa & Cardio",
+        signIn: "Entrar com Google",
+        signOutConfirm: "Sair da sincronização na nuvem?",
         days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
         fullDays: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"],
         tabs: { workouts: "Treinos", progress: "Evolução & Peso" },
@@ -700,18 +745,17 @@
       }
     };
 
-    // App State
     const STORAGE_KEY = "home_workout_pro_v3";
     let state = {
       lang: "en",
-      selectedDay: (new Date().getDay() + 6) % 7, // Mon=0 .. Sun=6
+      selectedDay: (new Date().getDay() + 6) % 7,
       filterGroup: "ALL",
       quoteIdx: new Date().getDate() % 5,
       bestStreak: 0,
       exercises: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
-      templates: [], // { id, name, items: [...] }
-      logs: [], // { dateISO, dayIdx, startTime, durationSec, calories, label }
-      weights: [] // { dateISO, kg }
+      templates: [],
+      logs: [],
+      weights: []
     };
 
     function loadState() {
@@ -725,12 +769,72 @@
       }
     }
 
-    function saveState() {
+    async function saveState() {
       safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+      if (currentUser && !isRemoteUpdate) {
+        try {
+          await setDoc(doc(db, "users", currentUser.uid), {
+            bestStreak: state.bestStreak || 0,
+            exercises: state.exercises || {},
+            templates: state.templates || [],
+            logs: state.logs || [],
+            weights: state.weights || [],
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.error("Cloud sync error:", err);
+        }
+      }
     }
 
-    // Audio Beep (Web Audio API)
-    function playBeep() {
+    // Auth & Realtime Cloud Sync
+    window.handleAuthClick = async function () {
+      const t = I18N[state.lang];
+      if (currentUser) {
+        if (confirm(t.signOutConfirm)) {
+          await signOut(auth);
+        }
+      } else {
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          alert("Login error: " + err.message);
+        }
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      renderHeader();
+
+      if (user) {
+        const userRef = doc(db, "users", user.uid);
+        unsubscribeSnapshot = onSnapshot(userRef, async (snap) => {
+          if (snap.exists()) {
+            const cloudData = snap.data();
+            isRemoteUpdate = true;
+            state.bestStreak = cloudData.bestStreak ?? state.bestStreak;
+            state.exercises = cloudData.exercises ?? state.exercises;
+            state.templates = cloudData.templates ?? state.templates;
+            state.logs = cloudData.logs ?? state.logs;
+            state.weights = cloudData.weights ?? state.weights;
+            safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            isRemoteUpdate = false;
+          } else {
+            // First login: push any existing local device data to the cloud
+            await saveState();
+          }
+        });
+      }
+    });
+
+    // Audio Beep
+    window.playBeep = function () {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         [0, 0.22, 0.44].forEach((offset) => {
@@ -746,7 +850,7 @@
           osc.stop(ctx.currentTime + offset + 0.17);
         });
       } catch (e) {}
-    }
+    };
 
     // Rest Timer
     let restSec = 60;
@@ -758,24 +862,24 @@
       document.getElementById("restDisplay").textContent = `${m}:${s}`;
     }
 
-    function startRest(seconds) {
-      stopRest();
+    window.startRest = function (seconds) {
+      window.stopRest();
       restSec = seconds;
       updateRestDisplay();
       restInterval = setInterval(() => {
         restSec--;
         updateRestDisplay();
         if (restSec <= 0) {
-          stopRest();
-          playBeep();
+          window.stopRest();
+          window.playBeep();
         }
       }, 1000);
-    }
+    };
 
-    function stopRest() {
+    window.stopRest = function () {
       if (restInterval) clearInterval(restInterval);
       restInterval = null;
-    }
+    };
 
     // Session Stopwatch
     let sessionRunning = false;
@@ -790,7 +894,7 @@
       return `${h}:${m}:${s}`;
     }
 
-    function toggleSession() {
+    window.toggleSession = function () {
       const t = I18N[state.lang];
       const btn = document.getElementById("btnSessionToggle");
       const finBtn = document.getElementById("btnSessionFinish");
@@ -813,9 +917,9 @@
         clearInterval(sessionInterval);
         btn.textContent = t.resume;
       }
-    }
+    };
 
-    function openFinishModal() {
+    window.openFinishModal = function () {
       const t = I18N[state.lang];
       const dayItems = state.exercises[state.selectedDay] || [];
       const suggestedKcal = dayItems
@@ -827,9 +931,9 @@
       document.getElementById("finishCaloriesInput").value = suggestedKcal || "";
       document.getElementById("finishNoteInput").value = t.fullDays[state.selectedDay];
       document.getElementById("finishModal").classList.add("open");
-    }
+    };
 
-    function openManualLogModal() {
+    window.openManualLogModal = function () {
       const t = I18N[state.lang];
       const now = new Date();
       sessionStartStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -838,13 +942,13 @@
       document.getElementById("finishCaloriesInput").value = "";
       document.getElementById("finishNoteInput").value = "";
       document.getElementById("finishModal").classList.add("open");
-    }
+    };
 
-    function closeFinishModal() {
+    window.closeFinishModal = function () {
       document.getElementById("finishModal").classList.remove("open");
-    }
+    };
 
-    function confirmFinishSession() {
+    window.confirmFinishSession = async function () {
       const kcal = Number(document.getElementById("finishCaloriesInput").value) || 0;
       const label = document.getElementById("finishNoteInput").value.trim() || I18N[state.lang].fullDays[state.selectedDay];
       const todayISO = new Date().toISOString().slice(0, 10);
@@ -858,7 +962,6 @@
         label
       });
 
-      // Reset stopwatch
       sessionRunning = false;
       clearInterval(sessionInterval);
       sessionSec = 0;
@@ -868,12 +971,11 @@
       document.getElementById("btnSessionToggle").textContent = I18N[state.lang].start;
       document.getElementById("btnSessionFinish").style.display = "none";
 
-      closeFinishModal();
-      saveState();
+      window.closeFinishModal();
+      await saveState();
       renderAll();
-    }
+    };
 
-    // Streak Calculation
     function calculateStreak() {
       const uniqueDates = [...new Set(state.logs.map((l) => l.dateISO))].sort().reverse();
       if (uniqueDates.length === 0) return 0;
@@ -894,8 +996,7 @@
       return streak;
     }
 
-    // Toggle Strength vs Cardio Form Inputs
-    function toggleFormMode() {
+    window.toggleFormMode = function () {
       const t = I18N[state.lang];
       const groupIdx = Number(document.getElementById("exGroup").value) || 0;
       const isCardio = groupIdx >= CARDIO_START_INDEX;
@@ -905,10 +1006,9 @@
       document.getElementById("exWeight").style.display = isCardio ? "none" : "block";
       document.getElementById("exDuration").style.display = isCardio ? "block" : "none";
       document.getElementById("exCalories").style.display = isCardio ? "block" : "none";
-    }
+    };
 
-    // Exercises CRUD
-    function addExercise() {
+    window.addExercise = async function () {
       const name = document.getElementById("exName").value.trim();
       if (!name) return;
       const groupIdx = Number(document.getElementById("exGroup").value) || 0;
@@ -938,38 +1038,37 @@
       document.getElementById("exDuration").value = "";
       document.getElementById("exCalories").value = "";
 
-      saveState();
+      await saveState();
       renderWorkouts();
-    }
+    };
 
-    function toggleExercise(id) {
+    window.toggleExercise = async function (id) {
       const list = state.exercises[state.selectedDay] || [];
       const item = list.find((x) => x.id === id);
       if (item) item.done = !item.done;
-      saveState();
+      await saveState();
       renderWorkouts();
-    }
+    };
 
-    function deleteExercise(id) {
+    window.deleteExercise = async function (id) {
       state.exercises[state.selectedDay] = (state.exercises[state.selectedDay] || []).filter((x) => x.id !== id);
-      saveState();
+      await saveState();
       renderWorkouts();
-    }
+    };
 
-    function resetDayChecks() {
+    window.resetDayChecks = async function () {
       (state.exercises[state.selectedDay] || []).forEach((x) => (x.done = false));
-      saveState();
+      await saveState();
       renderWorkouts();
-    }
+    };
 
-    function clearDayRoutine() {
+    window.clearDayRoutine = async function () {
       state.exercises[state.selectedDay] = [];
-      saveState();
+      await saveState();
       renderWorkouts();
-    }
+    };
 
-    // Saved Templates (Fixed Workout Lists)
-    function saveCurrentDayAsTemplate() {
+    window.saveCurrentDayAsTemplate = async function () {
       const dayItems = state.exercises[state.selectedDay] || [];
       if (dayItems.length === 0) return;
 
@@ -994,11 +1093,11 @@
       });
 
       input.value = "";
-      saveState();
+      await saveState();
       renderWorkouts();
-    }
+    };
 
-    function applyTemplateToSelectedDay(templateId) {
+    window.applyTemplateToSelectedDay = async function (templateId) {
       const tpl = state.templates.find((x) => x.id === templateId);
       if (!tpl) return;
 
@@ -1012,26 +1111,25 @@
         });
       });
 
-      saveState();
+      await saveState();
       renderWorkouts();
-    }
+    };
 
-    function deleteTemplate(templateId) {
+    window.deleteTemplate = async function (templateId) {
       state.templates = state.templates.filter((x) => x.id !== templateId);
-      saveState();
+      await saveState();
       renderWorkouts();
-    }
+    };
 
-    // Weight Tracker
-    function addWeight() {
+    window.addWeight = async function () {
       const val = parseFloat(document.getElementById("weightInput").value);
       if (!val || val <= 0) return;
       const todayISO = new Date().toISOString().slice(0, 10);
       state.weights.push({ dateISO: todayISO, kg: val });
       document.getElementById("weightInput").value = "";
-      saveState();
+      await saveState();
       renderStats();
-    }
+    };
 
     function renderWeightChart() {
       const svg = document.getElementById("weightSvg");
@@ -1073,32 +1171,51 @@
       svg.innerHTML = `<polyline fill="none" stroke="#f97316" stroke-width="2.5" points="${poly}"/>${circles}`;
     }
 
-    // UI Navigation & Language
-    function setLang(lang) {
+    window.setLang = function (lang) {
       state.lang = lang;
-      saveState();
+      safeStorage.set(STORAGE_KEY, JSON.stringify(state));
       renderAll();
-    }
+    };
 
-    function nextQuote() {
+    window.nextQuote = function () {
       state.quoteIdx = (state.quoteIdx + 1) % I18N[state.lang].quotes.length;
       renderHeader();
-    }
+    };
 
-    function switchTab(tab) {
+    window.switchTab = function (tab) {
       document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
       document.getElementById(`view-${tab}`).classList.add("active");
       if (tab === "progress") renderStats();
-    }
+    };
 
-    // Render Functions
+    window.selectDay = function (idx) {
+      state.selectedDay = idx;
+      renderWorkouts();
+    };
+
+    window.setFilterGroup = function (val) {
+      state.filterGroup = val;
+      renderWorkouts();
+    };
+
     function renderHeader() {
       const t = I18N[state.lang];
       document.getElementById("btnLangEn").classList.toggle("active", state.lang === "en");
       document.getElementById("btnLangPt").classList.toggle("active", state.lang === "pt");
       document.getElementById("subtitleText").textContent = t.subtitle;
       document.getElementById("quoteText").textContent = `"${t.quotes[state.quoteIdx]}"`;
+
+      const authBtn = document.getElementById("btnAuth");
+      if (currentUser) {
+        const firstName = (currentUser.displayName || "User").split(" ")[0];
+        const photoHtml = currentUser.photoURL
+          ? `<img src="${currentUser.photoURL}" class="auth-avatar" alt="" />`
+          : `<span class="sync-dot"></span>`;
+        authBtn.innerHTML = `${photoHtml}<span>${firstName}</span><span class="sync-dot" title="Cloud Synced"></span>`;
+      } else {
+        authBtn.innerHTML = `<span>🔐 ${t.signIn}</span>`;
+      }
 
       const streak = calculateStreak();
       document.getElementById("streakBadge").textContent = `${streak} ${t.streakUnit}`;
@@ -1137,7 +1254,6 @@
       document.getElementById("btnClearDay").textContent = t.clearDay;
       document.getElementById("lblCompletion").textContent = t.completion;
 
-      // Days strip
       const daysGrid = document.getElementById("daysGrid");
       daysGrid.innerHTML = t.days
         .map((dName, idx) => {
@@ -1146,21 +1262,19 @@
           const allDone = hasItems && items.every((x) => x.done);
           return `
             <button class="day-pill ${state.selectedDay === idx ? "active" : ""} ${hasItems ? "has-items" : ""} ${allDone ? "all-done" : ""}"
-              onclick="state.selectedDay=${idx}; renderWorkouts();">
+              onclick="selectDay(${idx})">
               <span>${dName}</span>
               <div class="day-dot"></div>
             </button>`;
         })
         .join("");
 
-      // Group Select
       const exGroup = document.getElementById("exGroup");
       const currentVal = exGroup.value || "0";
       exGroup.innerHTML = t.groups.map((g, i) => `<option value="${i}">${g}</option>`).join("");
       exGroup.value = currentVal;
-      toggleFormMode();
+      window.toggleFormMode();
 
-      // Render Saved Templates
       const tplList = document.getElementById("templatesList");
       if (state.templates.length === 0) {
         tplList.innerHTML = `<div style="font-size:0.74rem; color:var(--muted);">${t.noTemplates}</div>`;
@@ -1184,18 +1298,16 @@
           .join("");
       }
 
-      // Filter Chips
       const chips = document.getElementById("groupFilterChips");
       chips.innerHTML =
-        `<button class="chip ${state.filterGroup === "ALL" ? "active" : ""}" onclick="state.filterGroup='ALL'; renderWorkouts();">${t.allGroups}</button>` +
+        `<button class="chip ${state.filterGroup === "ALL" ? "active" : ""}" onclick="setFilterGroup('ALL')">${t.allGroups}</button>` +
         t.groups
           .map(
             (g, i) =>
-              `<button class="chip ${state.filterGroup === String(i) ? "active" : ""}" onclick="state.filterGroup='${i}'; renderWorkouts();">${g}</button>`
+              `<button class="chip ${state.filterGroup === String(i) ? "active" : ""}" onclick="setFilterGroup('${i}')">${g}</button>`
           )
           .join("");
 
-      // Exercise list & progress
       const allDayItems = state.exercises[state.selectedDay] || [];
       const doneCount = allDayItems.filter((x) => x.done).length;
       const pct = allDayItems.length ? Math.round((doneCount / allDayItems.length) * 100) : 0;
@@ -1255,7 +1367,6 @@
       document.getElementById("btnSaveWeight").textContent = t.save;
       document.getElementById("lblSessionHistory").textContent = t.sessionHistory;
 
-      // Current week logs (last 7 days)
       const sevenDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
       const recentLogs = state.logs.filter((l) => l.dateISO >= sevenDaysAgo);
       const activeDaysCount = new Set(recentLogs.map((l) => l.dateISO)).size;
@@ -1266,7 +1377,6 @@
       document.getElementById("kpiTotalKcal").textContent = weeklyKcal;
       document.getElementById("kpiBestStreak").textContent = `${state.bestStreak}d`;
 
-      // Daily calorie bars Mon..Sun
       const kcalByDay = [0, 0, 0, 0, 0, 0, 0];
       recentLogs.forEach((l) => {
         if (l.dayIdx >= 0 && l.dayIdx <= 6) kcalByDay[l.dayIdx] += Number(l.calories) || 0;
@@ -1287,7 +1397,6 @@
 
       renderWeightChart();
 
-      // History list
       const histEl = document.getElementById("sessionHistoryList");
       if (state.logs.length === 0) {
         histEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem;">${t.noLogs}</div>`;
@@ -1314,7 +1423,6 @@
       renderStats();
     }
 
-    // Register Service Worker if available
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
