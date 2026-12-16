@@ -101,15 +101,15 @@
       cursor: pointer; font-size: 0.85rem;
     }
 
-    /* Main Tabs */
+    /* Main Tabs (2 Tabs) */
     .nav-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
       background: var(--card); padding: 5px; border-radius: 12px;
       border: 1px solid var(--border); margin-bottom: 14px;
     }
     .nav-tab {
       background: transparent; border: none; color: var(--muted);
-      padding: 9px 6px; border-radius: 9px; font-size: 0.8rem; font-weight: 700;
+      padding: 9px 6px; border-radius: 9px; font-size: 0.82rem; font-weight: 700;
       cursor: pointer; transition: all 0.15s;
     }
     .nav-tab.active { background: var(--orange); color: #fff; }
@@ -127,7 +127,7 @@
     }
     .card-title {
       font-size: 0.86rem; font-weight: 700; color: var(--text);
-      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
     /* Session Timer */
@@ -193,6 +193,19 @@
       font-size: 0.82rem; outline: none;
     }
     input:focus, select:focus { border-color: var(--orange); }
+
+    /* Templates Box */
+    .template-row {
+      display: flex; gap: 6px; align-items: center; margin-bottom: 8px;
+    }
+    .template-list {
+      display: flex; flex-direction: column; gap: 6px; margin-top: 8px;
+    }
+    .template-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 0.78rem;
+    }
 
     /* Progress Bar */
     .progress-wrap { margin-bottom: 10px; }
@@ -292,7 +305,7 @@
       padding: 18px; width: 100%; max-width: 380px;
     }
 
-   /* Adaptive Desktop Dashboard Layout (>= 850px) */
+    /* Adaptive Desktop Dashboard Layout (>= 850px) */
     @media (min-width: 850px) {
       .app-shell {
         max-width: 980px;
@@ -319,7 +332,7 @@
       }
       .desktop-grid-2 .ex-list {
         flex: 1;
-        justify-content: center;
+        justify-content: flex-start;
       }
       .desktop-grid-2 .chips-scroll {
         flex-wrap: wrap;
@@ -373,7 +386,6 @@
     <nav class="nav-tabs">
       <button class="nav-tab active" data-tab="workouts" onclick="switchTab('workouts')" id="tabWorkouts">Workouts</button>
       <button class="nav-tab" data-tab="progress" onclick="switchTab('progress')" id="tabProgress">Stats & Weight</button>
-      <button class="nav-tab" data-tab="reminders" onclick="switchTab('reminders')" id="tabReminders">Reminders</button>
     </nav>
 
     <!-- TAB 1: WORKOUTS -->
@@ -405,16 +417,36 @@
             </div>
             <div class="form-grid">
               <div class="form-full">
-                <input type="text" id="exName" placeholder="e.g., Push-ups, Stationary Bike, Shadow Boxing..." />
+                <select id="exGroup" onchange="toggleFormMode()"></select>
               </div>
-              <select id="exGroup"></select>
-              <input type="text" id="exSetsReps" placeholder="Sets x Reps / Time (e.g. 4x12 or 30m)" />
-              <input type="text" id="exWeight" placeholder="Load (e.g. Bodyweight, 10kg)" />
-              <input type="number" id="exCalories" placeholder="Est. kcal (optional)" />
+              <div class="form-full">
+                <input type="text" id="exName" placeholder="e.g., Push-ups, Bench Press..." />
+              </div>
+
+              <!-- Strength Fields -->
+              <input type="text" id="exSetsReps" placeholder="Sets x Reps (e.g. 4x12)" />
+              <input type="text" id="exWeight" placeholder="Load (Bodyweight, 10kg)" />
+
+              <!-- Cardio Fields (Hidden when Strength is selected) -->
+              <input type="text" id="exDuration" placeholder="Duration (e.g. 30 min)" style="display:none;" />
+              <input type="number" id="exCalories" placeholder="Calories burned (kcal)" style="display:none;" />
+
               <div class="form-full">
                 <button class="btn btn-primary" style="width:100%;" onclick="addExercise()" id="btnAddEx">+ Add to Routine</button>
               </div>
             </div>
+          </div>
+
+          <!-- Saved Workout Presets / Templates -->
+          <div class="card">
+            <div class="card-title">
+              <span id="lblTemplatesTitle">Saved Workout Lists (Presets)</span>
+            </div>
+            <div class="template-row">
+              <input type="text" id="templateNameInput" placeholder="List name (e.g. Upper Body, Cardio)" />
+              <button class="btn btn-secondary btn-sm" onclick="saveCurrentDayAsTemplate()" id="btnSaveTemplate">Save Day</button>
+            </div>
+            <div class="template-list" id="templatesList"></div>
           </div>
         </div>
 
@@ -423,7 +455,10 @@
           <div class="card">
             <div class="card-title">
               <span id="lblDayRoutine">Day Routine</span>
-              <button class="btn btn-secondary btn-sm" onclick="resetDayChecks()" id="btnResetChecks">Reset Checks</button>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-secondary btn-sm" onclick="resetDayChecks()" id="btnResetChecks">Reset Checks</button>
+                <button class="btn btn-danger btn-sm" onclick="clearDayRoutine()" id="btnClearDay">Clear</button>
+              </div>
             </div>
 
             <!-- Muscle Group Filter -->
@@ -453,7 +488,7 @@
         <!-- Weekly Consistency & Calories -->
         <div class="card">
           <div class="card-title">
-            <span id="lblWeeklyStats">Weekly Consistency & Watch Calories</span>
+            <span id="lblWeeklyStats">Weekly Consistency & Calories</span>
             <button class="btn btn-secondary btn-sm" onclick="openManualLogModal()" id="btnManualLog">+ Log Session</button>
           </div>
           <div class="kpi-row">
@@ -496,39 +531,6 @@
         </div>
       </div>
     </section>
-
-    <!-- TAB 3: REMINDERS & BACKUP -->
-    <section class="view-section" id="view-reminders">
-      <div class="desktop-stats-grid">
-        <div class="card">
-          <div class="card-title" id="lblNotifTitle">Daily Workout Reminder</div>
-          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="lblNotifDesc">
-            Set a daily alert or export a recurring calendar event (.ics) so your Samsung Galaxy Watch vibrates every day at workout time.
-          </p>
-          <div class="form-grid">
-            <input type="time" id="reminderTime" value="18:00" />
-            <button class="btn btn-primary" onclick="requestNotifPermission()" id="btnEnableNotif">Enable Alerts</button>
-            <button class="btn btn-secondary" onclick="testNotification()" id="btnTestNotif">Test Notification</button>
-            <button class="btn btn-secondary" onclick="downloadCalendarIcs()" id="btnExportIcs">Galaxy Watch .ICS</button>
-          </div>
-          <div style="font-size:0.74rem; color:var(--orange); margin-top:6px;" id="notifStatus"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title" id="lblBackupTitle">Data Backup & Restore</div>
-          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="lblBackupDesc">
-            Your workouts, streak, and weight records are saved locally on your device. Export a backup file anytime.
-          </p>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" style="flex:1;" onclick="exportBackup()" id="btnExportJson">Export JSON</button>
-            <label class="btn btn-secondary" style="flex:1; cursor:pointer;" id="btnImportJson">
-              Import JSON
-              <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
-            </label>
-          </div>
-        </div>
-      </div>
-    </section>
   </div>
 
   <!-- Fixed Rest Timer Bar -->
@@ -553,11 +555,11 @@
     <div class="modal">
       <div class="card-title" id="lblFinishModalTitle">Finish & Save Workout</div>
       <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="finishSummaryText"></p>
-      <label style="font-size:0.75rem; color:var(--muted); display:block; margin-bottom:4px;" id="lblWatchKcal">
-        Samsung Galaxy Watch Calories (kcal)
+      <label style="font-size:0.75rem; color:var(--muted); display:block; margin-bottom:4px;" id="lblCaloriesBurned">
+        Calories Burned (kcal)
       </label>
       <input type="number" id="finishCaloriesInput" placeholder="e.g. 320" style="margin-bottom:10px;" />
-      <input type="text" id="finishNoteInput" placeholder="Activity (e.g. Upper Body, Boxing, Bike)" style="margin-bottom:12px;" />
+      <input type="text" id="finishNoteInput" placeholder="Activity (e.g. Upper Body, Running, Bike)" style="margin-bottom:12px;" />
       <div style="display:flex; gap:8px;">
         <button class="btn btn-secondary" style="flex:1;" onclick="closeFinishModal()" id="btnCancelFinish">Cancel</button>
         <button class="btn btn-primary" style="flex:1;" onclick="confirmFinishSession()" id="btnConfirmFinish">Save Log</button>
@@ -566,7 +568,7 @@
   </div>
 
   <script>
-    // Safe Storage Wrapper (prevents sandbox SecurityError)
+    // Safe Storage Wrapper
     const memStore = {};
     const safeStorage = {
       get(key) {
@@ -577,31 +579,42 @@
       }
     };
 
+    // Indices >= 9 are Cardio modalities (Time + Calories only)
+    const CARDIO_START_INDEX = 9;
+
     const I18N = {
       en: {
         subtitle: "Smart Home & Cardio Tracker",
         days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
         fullDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        tabs: { workouts: "Workouts", progress: "Stats & Weight", reminders: "Reminders" },
+        tabs: { workouts: "Workouts", progress: "Stats & Weight" },
         sessionTitle: "TOTAL WORKOUT TIMER",
         start: "Start", pause: "Pause", resume: "Resume", finish: "Finish",
         addExercise: "Add Exercise / Activity",
-        exNamePh: "e.g., Push-ups, Stationary Bike, Boxing...",
-        setsPh: "Sets x Reps / Time (e.g. 4x12 or 30m)",
+        exNameStrengthPh: "e.g., Push-ups, Dumbbell Rows, Squats...",
+        exNameCardioPh: "e.g., Outdoor Run, Stationary Bike, Brisk Walk...",
+        setsPh: "Sets x Reps (e.g. 4x12)",
         weightPh: "Load (Bodyweight, 10kg)",
-        kcalPh: "Est. kcal (optional)",
+        durationPh: "Duration (e.g. 30 min)",
+        kcalPh: "Calories burned (kcal)",
         addBtn: "+ Add to Routine",
+        templatesTitle: "Saved Workout Lists (Presets)",
+        templateNamePh: "List name (e.g. Upper Body, Cardio)",
+        saveTemplateBtn: "Save Day",
+        applyTemplateBtn: "Apply to",
+        noTemplates: "Build a routine above and save it here to reuse on any day of the week.",
         dayRoutine: "Day Routine",
         resetChecks: "Reset Checks",
+        clearDay: "Clear",
         completion: "Completion",
         allGroups: "All",
         groups: [
           "Chest", "Back", "Shoulders", "Biceps", "Triceps",
           "Quadriceps", "Hamstrings & Glutes", "Calves", "Abs / Core",
-          "Walking", "Stationary Bike", "Boxing / Martial Arts", "Cardio / HIIT", "Full Body"
+          "Walking", "Running", "Stationary Bike", "Boxing / Martial Arts", "Cardio / HIIT"
         ],
-        emptyList: "No exercises added for this day yet. Build your home workout above!",
-        weeklyStats: "Weekly Consistency & Watch Calories",
+        emptyList: "No exercises added for this day yet. Add exercises or apply a saved list!",
+        weeklyStats: "Weekly Consistency & Calories",
         manualLog: "+ Log Session",
         kpiDays: "Days Active",
         kpiKcal: "Weekly kcal",
@@ -612,19 +625,10 @@
         save: "Save",
         sessionHistory: "Recent Workout Logs (Time & Calories)",
         noLogs: "No completed sessions recorded yet.",
-        notifTitle: "Daily Workout Reminder",
-        notifDesc: "Set a daily alert or export a recurring calendar event (.ics) so your Samsung Galaxy Watch vibrates every day at workout time.",
-        enableNotif: "Enable Alerts",
-        testNotif: "Test Notification",
-        exportIcs: "Galaxy Watch .ICS",
-        backupTitle: "Data Backup & Restore",
-        backupDesc: "Your workouts, streak, and weight records are saved locally on your device. Export a backup file anytime.",
-        exportJson: "Export JSON",
-        importJson: "Import JSON",
         rest: "REST",
         stop: "Stop",
         finishModalTitle: "Finish & Save Workout",
-        watchKcal: "Samsung Galaxy Watch Calories (kcal)",
+        caloriesBurned: "Calories Burned (kcal)",
         cancel: "Cancel",
         saveLog: "Save Log",
         streakUnit: "days",
@@ -637,29 +641,37 @@
         ]
       },
       pt: {
-        subtitle: "Treinos em Casa, Cardio & Watch",
+        subtitle: "Treinos em Casa & Cardio",
         days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
         fullDays: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"],
-        tabs: { workouts: "Treinos", progress: "Evolução & Peso", reminders: "Lembretes" },
+        tabs: { workouts: "Treinos", progress: "Evolução & Peso" },
         sessionTitle: "CRONÔMETRO GERAL DO TREINO",
         start: "Iniciar", pause: "Pausar", resume: "Retomar", finish: "Finalizar",
         addExercise: "Adicionar Exercício / Atividade",
-        exNamePh: "Ex: Flexão, Bicicleta Ergométrica, Boxe...",
-        setsPh: "Séries x Reps / Tempo (ex: 4x12 ou 30m)",
+        exNameStrengthPh: "Ex: Flexão, Remada, Agachamento...",
+        exNameCardioPh: "Ex: Corrida na Rua, Bicicleta Ergométrica, Caminhada...",
+        setsPh: "Séries x Reps (ex: 4x12)",
         weightPh: "Carga (Peso do corpo, 10kg)",
-        kcalPh: "Calorias est. (opcional)",
+        durationPh: "Tempo (ex: 30 min)",
+        kcalPh: "Gasto calórico (kcal)",
         addBtn: "+ Adicionar ao Treino",
+        templatesTitle: "Listas de Treino Fixas (Modelos)",
+        templateNamePh: "Nome da lista (ex: Treino A, Cardio)",
+        saveTemplateBtn: "Salvar Dia",
+        applyTemplateBtn: "Usar em",
+        noTemplates: "Monte os exercícios do dia acima e salve como lista fixa para repetir em qualquer dia.",
         dayRoutine: "Ficha do Dia",
         resetChecks: "Zerar Checks",
+        clearDay: "Limpar",
         completion: "Conclusão",
         allGroups: "Todos",
         groups: [
           "Peito", "Costas", "Ombros", "Bíceps", "Tríceps",
           "Quadríceps", "Posterior e Glúteos", "Panturrilha", "Abdômen / Core",
-          "Caminhada", "Bicicleta Ergométrica", "Boxe / Lutas", "Cardio / HIIT", "Corpo Todo"
+          "Caminhada", "Corrida", "Bicicleta Ergométrica", "Boxe / Lutas", "Cardio / HIIT"
         ],
-        emptyList: "Nenhum exercício cadastrado neste dia. Monte seu treino acima!",
-        weeklyStats: "Consistência Semanal & Calorias Watch",
+        emptyList: "Nenhum exercício neste dia. Adicione acima ou aplique uma lista salva!",
+        weeklyStats: "Consistência Semanal & Calorias",
         manualLog: "+ Registrar Treino",
         kpiDays: "Dias Treinados",
         kpiKcal: "kcal na Semana",
@@ -670,19 +682,10 @@
         save: "Salvar",
         sessionHistory: "Histórico de Treinos (Horário & Calorias)",
         noLogs: "Nenhum treino finalizado registrado ainda.",
-        notifTitle: "Lembrete Diário de Treino",
-        notifDesc: "Ative os avisos no navegador ou exporte um evento recorrente (.ics) para vibrar direto no seu Samsung Galaxy Watch todos os dias.",
-        enableNotif: "Ativar Alertas",
-        testNotif: "Testar Aviso",
-        exportIcs: "Agenda Watch .ICS",
-        backupTitle: "Backup e Restauração",
-        backupDesc: "Seus treinos, ofensiva e registros de peso ficam salvos no aparelho. Exporte um backup quando quiser.",
-        exportJson: "Exportar JSON",
-        importJson: "Importar JSON",
         rest: "DESCANSO",
         stop: "Parar",
         finishModalTitle: "Finalizar & Salvar Treino",
-        watchKcal: "Calorias do Samsung Galaxy Watch (kcal)",
+        caloriesBurned: "Calorias Queimadas (kcal)",
         cancel: "Cancelar",
         saveLog: "Salvar Registro",
         streakUnit: "dias",
@@ -697,7 +700,7 @@
     };
 
     // App State
-    const STORAGE_KEY = "home_workout_pro_v2";
+    const STORAGE_KEY = "home_workout_pro_v3";
     let state = {
       lang: "en",
       selectedDay: (new Date().getDay() + 6) % 7, // Mon=0 .. Sun=6
@@ -705,16 +708,18 @@
       quoteIdx: new Date().getDate() % 5,
       bestStreak: 0,
       exercises: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+      templates: [], // { id, name, items: [...] }
       logs: [], // { dateISO, dayIdx, startTime, durationSec, calories, label }
       weights: [] // { dateISO, kg }
     };
 
     function loadState() {
-      const raw = safeStorage.get(STORAGE_KEY);
+      const raw = safeStorage.get(STORAGE_KEY) || safeStorage.get("home_workout_pro_v2");
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed };
+          if (!Array.isArray(state.templates)) state.templates = [];
         } catch (e) {}
       }
     }
@@ -776,7 +781,6 @@
     let sessionSec = 0;
     let sessionStartStr = "--";
     let sessionInterval = null;
-    let isManualModal = false;
 
     function formatHMS(sec) {
       const h = String(Math.floor(sec / 3600)).padStart(2, "0");
@@ -811,7 +815,6 @@
     }
 
     function openFinishModal() {
-      isManualModal = false;
       const t = I18N[state.lang];
       const dayItems = state.exercises[state.selectedDay] || [];
       const suggestedKcal = dayItems
@@ -826,7 +829,6 @@
     }
 
     function openManualLogModal() {
-      isManualModal = true;
       const t = I18N[state.lang];
       const now = new Date();
       sessionStartStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -891,22 +893,40 @@
       return streak;
     }
 
+    // Toggle Strength vs Cardio Form Inputs
+    function toggleFormMode() {
+      const t = I18N[state.lang];
+      const groupIdx = Number(document.getElementById("exGroup").value) || 0;
+      const isCardio = groupIdx >= CARDIO_START_INDEX;
+
+      document.getElementById("exName").placeholder = isCardio ? t.exNameCardioPh : t.exNameStrengthPh;
+      document.getElementById("exSetsReps").style.display = isCardio ? "none" : "block";
+      document.getElementById("exWeight").style.display = isCardio ? "none" : "block";
+      document.getElementById("exDuration").style.display = isCardio ? "block" : "none";
+      document.getElementById("exCalories").style.display = isCardio ? "block" : "none";
+    }
+
     // Exercises CRUD
     function addExercise() {
       const name = document.getElementById("exName").value.trim();
       if (!name) return;
       const groupIdx = Number(document.getElementById("exGroup").value) || 0;
-      const setsReps = document.getElementById("exSetsReps").value.trim() || "3x12";
-      const weight = document.getElementById("exWeight").value.trim() || "Bodyweight";
-      const calories = Number(document.getElementById("exCalories").value) || 0;
+      const isCardio = groupIdx >= CARDIO_START_INDEX;
+
+      const setsReps = isCardio ? "" : (document.getElementById("exSetsReps").value.trim() || "3x12");
+      const weight = isCardio ? "" : (document.getElementById("exWeight").value.trim() || "Bodyweight");
+      const duration = isCardio ? (document.getElementById("exDuration").value.trim() || "30 min") : "";
+      const calories = isCardio ? (Number(document.getElementById("exCalories").value) || 0) : 0;
 
       if (!state.exercises[state.selectedDay]) state.exercises[state.selectedDay] = [];
       state.exercises[state.selectedDay].push({
         id: Date.now(),
         name,
         groupIdx,
+        isCardio,
         setsReps,
         weight,
+        duration,
         calories,
         done: false
       });
@@ -914,6 +934,7 @@
       document.getElementById("exName").value = "";
       document.getElementById("exSetsReps").value = "";
       document.getElementById("exWeight").value = "";
+      document.getElementById("exDuration").value = "";
       document.getElementById("exCalories").value = "";
 
       saveState();
@@ -936,6 +957,66 @@
 
     function resetDayChecks() {
       (state.exercises[state.selectedDay] || []).forEach((x) => (x.done = false));
+      saveState();
+      renderWorkouts();
+    }
+
+    function clearDayRoutine() {
+      state.exercises[state.selectedDay] = [];
+      saveState();
+      renderWorkouts();
+    }
+
+    // Saved Templates (Fixed Workout Lists)
+    function saveCurrentDayAsTemplate() {
+      const dayItems = state.exercises[state.selectedDay] || [];
+      if (dayItems.length === 0) return;
+
+      const t = I18N[state.lang];
+      const input = document.getElementById("templateNameInput");
+      const name = input.value.trim() || `${t.fullDays[state.selectedDay]} List`;
+
+      const clonedItems = dayItems.map(({ name, groupIdx, isCardio, setsReps, weight, duration, calories }) => ({
+        name,
+        groupIdx,
+        isCardio: Boolean(isCardio || groupIdx >= CARDIO_START_INDEX),
+        setsReps: setsReps || "",
+        weight: weight || "",
+        duration: duration || "",
+        calories: calories || 0
+      }));
+
+      state.templates.push({
+        id: Date.now(),
+        name,
+        items: clonedItems
+      });
+
+      input.value = "";
+      saveState();
+      renderWorkouts();
+    }
+
+    function applyTemplateToSelectedDay(templateId) {
+      const tpl = state.templates.find((x) => x.id === templateId);
+      if (!tpl) return;
+
+      if (!state.exercises[state.selectedDay]) state.exercises[state.selectedDay] = [];
+      const now = Date.now();
+      tpl.items.forEach((item, idx) => {
+        state.exercises[state.selectedDay].push({
+          ...item,
+          id: now + idx,
+          done: false
+        });
+      });
+
+      saveState();
+      renderWorkouts();
+    }
+
+    function deleteTemplate(templateId) {
+      state.templates = state.templates.filter((x) => x.id !== templateId);
       saveState();
       renderWorkouts();
     }
@@ -991,88 +1072,6 @@
       svg.innerHTML = `<polyline fill="none" stroke="#f97316" stroke-width="2.5" points="${poly}"/>${circles}`;
     }
 
-    // Notifications & ICS Calendar
-    function requestNotifPermission() {
-      const status = document.getElementById("notifStatus");
-      if (!("Notification" in window)) {
-        status.textContent = "Notifications not supported in this browser.";
-        return;
-      }
-      Notification.requestPermission().then((perm) => {
-        status.textContent = `Permission: ${perm}`;
-      });
-    }
-
-    function testNotification() {
-      const t = I18N[state.lang];
-      const msg = t.quotes[state.quoteIdx];
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("Home Workout Pro 🔥", { body: msg });
-      } else {
-        alert("Home Workout Pro 🔥\n\n" + msg);
-      }
-    }
-
-    function downloadCalendarIcs() {
-      const timeVal = document.getElementById("reminderTime").value || "18:00";
-      const [hh, mm] = timeVal.split(":");
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-
-      const ics = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//HomeWorkoutPro//PWA//EN",
-        "BEGIN:VEVENT",
-        `DTSTART:${y}${m}${d}T${hh}${mm}00`,
-        `DTEND:${y}${m}${d}T${hh}${String(Math.min(59, Number(mm) + 30)).padStart(2, "0")}00`,
-        "RRULE:FREQ=DAILY",
-        "SUMMARY:Home Workout Pro - Time to Train!",
-        "DESCRIPTION:Keep your daily streak alive! Open Home Workout Pro.",
-        "BEGIN:VALARM",
-        "TRIGGER:-PT0M",
-        "ACTION:DISPLAY",
-        "DESCRIPTION:Workout Reminder",
-        "END:VALARM",
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].join("\r\n");
-
-      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "workout-reminder.ics";
-      a.click();
-    }
-
-    // JSON Backup
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `home-workout-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          state = { ...state, ...imported };
-          saveState();
-          renderAll();
-        } catch (err) {
-          alert("Invalid backup file.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
     // UI Navigation & Language
     function setLang(lang) {
       state.lang = lang;
@@ -1105,9 +1104,12 @@
 
       document.getElementById("tabWorkouts").textContent = t.tabs.workouts;
       document.getElementById("tabProgress").textContent = t.tabs.progress;
-      document.getElementById("tabReminders").textContent = t.tabs.reminders;
       document.getElementById("lblRest").textContent = t.rest;
       document.getElementById("btnStopRest").textContent = t.stop;
+      document.getElementById("lblFinishModalTitle").textContent = t.finishModalTitle;
+      document.getElementById("lblCaloriesBurned").textContent = t.caloriesBurned;
+      document.getElementById("btnCancelFinish").textContent = t.cancel;
+      document.getElementById("btnConfirmFinish").textContent = t.saveLog;
     }
 
     function renderWorkouts() {
@@ -1119,13 +1121,19 @@
       document.getElementById("btnSessionFinish").textContent = t.finish;
       document.getElementById("lblAddExercise").textContent = t.addExercise;
       document.getElementById("selectedDayLabel").textContent = t.fullDays[state.selectedDay];
-      document.getElementById("exName").placeholder = t.exNamePh;
       document.getElementById("exSetsReps").placeholder = t.setsPh;
       document.getElementById("exWeight").placeholder = t.weightPh;
+      document.getElementById("exDuration").placeholder = t.durationPh;
       document.getElementById("exCalories").placeholder = t.kcalPh;
       document.getElementById("btnAddEx").textContent = t.addBtn;
+
+      document.getElementById("lblTemplatesTitle").textContent = t.templatesTitle;
+      document.getElementById("templateNameInput").placeholder = t.templateNamePh;
+      document.getElementById("btnSaveTemplate").textContent = t.saveTemplateBtn;
+
       document.getElementById("lblDayRoutine").textContent = `${t.dayRoutine} (${t.fullDays[state.selectedDay]})`;
       document.getElementById("btnResetChecks").textContent = t.resetChecks;
+      document.getElementById("btnClearDay").textContent = t.clearDay;
       document.getElementById("lblCompletion").textContent = t.completion;
 
       // Days strip
@@ -1149,6 +1157,31 @@
       const currentVal = exGroup.value || "0";
       exGroup.innerHTML = t.groups.map((g, i) => `<option value="${i}">${g}</option>`).join("");
       exGroup.value = currentVal;
+      toggleFormMode();
+
+      // Render Saved Templates
+      const tplList = document.getElementById("templatesList");
+      if (state.templates.length === 0) {
+        tplList.innerHTML = `<div style="font-size:0.74rem; color:var(--muted);">${t.noTemplates}</div>`;
+      } else {
+        tplList.innerHTML = state.templates
+          .map(
+            (tpl) => `
+            <div class="template-item">
+              <div>
+                <strong>${tpl.name}</strong>
+                <div style="font-size:0.69rem; color:var(--muted);">${tpl.items.length} item(s)</div>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <button class="btn btn-primary btn-sm" onclick="applyTemplateToSelectedDay(${tpl.id})">
+                  ${t.applyTemplateBtn} ${t.days[state.selectedDay]}
+                </button>
+                <button class="ex-del" onclick="deleteTemplate(${tpl.id})" title="Delete">✕</button>
+              </div>
+            </div>`
+          )
+          .join("");
+      }
 
       // Filter Chips
       const chips = document.getElementById("groupFilterChips");
@@ -1180,22 +1213,31 @@
       }
 
       listEl.innerHTML = filtered
-        .map(
-          (item) => `
-          <div class="ex-item ${item.done ? "done" : ""}">
-            <button class="ex-check" onclick="toggleExercise(${item.id})">${item.done ? "✓" : ""}</button>
-            <div class="ex-body">
-              <div class="ex-name">${item.name}</div>
-              <div class="ex-tags">
-                <span class="tag tag-orange">${t.groups[item.groupIdx] || t.groups[0]}</span>
-                <span class="tag">${item.setsReps}</span>
-                <span class="tag">${item.weight}</span>
-                ${item.calories ? `<span class="tag">🔥 ${item.calories} kcal</span>` : ""}
+        .map((item) => {
+          const isCardioItem = item.isCardio || item.groupIdx >= CARDIO_START_INDEX;
+          const detailsTags = isCardioItem
+            ? `
+              ${item.duration ? `<span class="tag">⏱️ ${item.duration}</span>` : ""}
+              ${item.calories ? `<span class="tag">🔥 ${item.calories} kcal</span>` : ""}
+            `
+            : `
+              ${item.setsReps ? `<span class="tag">${item.setsReps}</span>` : ""}
+              ${item.weight ? `<span class="tag">${item.weight}</span>` : ""}
+            `;
+
+          return `
+            <div class="ex-item ${item.done ? "done" : ""}">
+              <button class="ex-check" onclick="toggleExercise(${item.id})">${item.done ? "✓" : ""}</button>
+              <div class="ex-body">
+                <div class="ex-name">${item.name}</div>
+                <div class="ex-tags">
+                  <span class="tag tag-orange">${t.groups[item.groupIdx] || t.groups[0]}</span>
+                  ${detailsTags}
+                </div>
               </div>
-            </div>
-            <button class="ex-del" onclick="deleteExercise(${item.id})" title="Delete">✕</button>
-          </div>`
-        )
+              <button class="ex-del" onclick="deleteExercise(${item.id})" title="Delete">✕</button>
+            </div>`;
+        })
         .join("");
     }
 
@@ -1265,27 +1307,10 @@
       }
     }
 
-    function renderReminders() {
-      const t = I18N[state.lang];
-      document.getElementById("lblNotifTitle").textContent = t.notifTitle;
-      document.getElementById("lblNotifDesc").textContent = t.notifDesc;
-      document.getElementById("btnEnableNotif").textContent = t.enableNotif;
-      document.getElementById("btnTestNotif").textContent = t.testNotif;
-      document.getElementById("btnExportIcs").textContent = t.exportIcs;
-      document.getElementById("lblBackupTitle").textContent = t.backupTitle;
-      document.getElementById("lblBackupDesc").textContent = t.backupDesc;
-      document.getElementById("btnExportJson").textContent = t.exportJson;
-      document.getElementById("lblFinishModalTitle").textContent = t.finishModalTitle;
-      document.getElementById("lblWatchKcal").textContent = t.watchKcal;
-      document.getElementById("btnCancelFinish").textContent = t.cancel;
-      document.getElementById("btnConfirmFinish").textContent = t.saveLog;
-    }
-
     function renderAll() {
       renderHeader();
       renderWorkouts();
       renderStats();
-      renderReminders();
     }
 
     // Register Service Worker if available
