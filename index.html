@@ -439,6 +439,14 @@
               <div class="form-full">
                 <select id="exGroup" onchange="toggleFormMode()"></select>
               </div>
+
+              <!-- Custom Group Input (Shown when "Other (Custom)" is chosen) -->
+              <input type="text" id="exCustomGroup" placeholder="Type category (e.g. Mobility, Warm-up)" style="display:none;" />
+              <select id="exCustomMode" onchange="toggleFormMode()" style="display:none;">
+                <option value="strength">Sets & Load</option>
+                <option value="cardio">Time & Calories</option>
+              </select>
+
               <div class="form-full">
                 <input type="text" id="exName" placeholder="e.g., Push-ups, Bench Press..." />
               </div>
@@ -447,7 +455,7 @@
               <input type="text" id="exSetsReps" placeholder="Sets x Reps (e.g. 4x12)" />
               <input type="text" id="exWeight" placeholder="Load (Bodyweight, 10kg)" />
 
-              <!-- Cardio Fields (Hidden when Strength is selected) -->
+              <!-- Cardio / Mobility Time Fields -->
               <input type="text" id="exDuration" placeholder="Duration (e.g. 30 min)" style="display:none;" />
               <input type="number" id="exCalories" placeholder="Calories burned (kcal)" style="display:none;" />
 
@@ -611,7 +619,6 @@
     let unsubscribeSnapshot = null;
     let isRemoteUpdate = false;
 
-    // Safe Storage Wrapper
     const memStore = {};
     const safeStorage = {
       get(key) {
@@ -622,7 +629,8 @@
       }
     };
 
-    const CARDIO_START_INDEX = 9;
+    // Indices 0..9 = Strength/Mobility (Sets/Reps/Load); 10..14 = Cardio (Time/Calories); "CUSTOM" = User typed
+    const CARDIO_START_INDEX = 10;
 
     const I18N = {
       en: {
@@ -635,15 +643,19 @@
         sessionTitle: "TOTAL WORKOUT TIMER",
         start: "Start", pause: "Pause", resume: "Resume", finish: "Finish",
         addExercise: "Add Exercise / Activity",
-        exNameStrengthPh: "e.g., Push-ups, Dumbbell Rows, Squats...",
+        customOption: "Other (Type custom group...)",
+        customGroupPh: "Group name (e.g. Mobility, Warm-up)",
+        modeStrength: "Sets & Load",
+        modeCardio: "Time & Calories",
+        exNameStrengthPh: "e.g., Push-ups, Hip Opener, Squats...",
         exNameCardioPh: "e.g., Outdoor Run, Stationary Bike, Brisk Walk...",
-        setsPh: "Sets x Reps (e.g. 4x12)",
-        weightPh: "Load (Bodyweight, 10kg)",
+        setsPh: "Sets x Reps / Hold (e.g. 4x12 or 3x30s)",
+        weightPh: "Load / Notes (Bodyweight, 10kg)",
         durationPh: "Duration (e.g. 30 min)",
         kcalPh: "Calories burned (kcal)",
         addBtn: "+ Add to Routine",
         templatesTitle: "Saved Workout Lists (Presets)",
-        templateNamePh: "List name (e.g. Upper Body, Cardio)",
+        templateNamePh: "List name (e.g. Upper Body, Mobility)",
         saveTemplateBtn: "Save Day",
         applyTemplateBtn: "Apply to",
         noTemplates: "Build a routine above and save it here to reuse on any day of the week.",
@@ -655,6 +667,7 @@
         groups: [
           "Chest", "Back", "Shoulders", "Biceps", "Triceps",
           "Quadriceps", "Hamstrings & Glutes", "Calves", "Abs / Core",
+          "Mobility / Stretching",
           "Walking", "Running", "Stationary Bike", "Boxing / Martial Arts", "Cardio / HIIT"
         ],
         emptyList: "No exercises added for this day yet. Add exercises or apply a saved list!",
@@ -694,15 +707,19 @@
         sessionTitle: "CRONÔMETRO GERAL DO TREINO",
         start: "Iniciar", pause: "Pausar", resume: "Retomar", finish: "Finalizar",
         addExercise: "Adicionar Exercício / Atividade",
-        exNameStrengthPh: "Ex: Flexão, Remada, Agachamento...",
+        customOption: "Outro (Digitar categoria...)",
+        customGroupPh: "Nome do grupo (ex: Mobilidade, Aquecimento)",
+        modeStrength: "Séries e Carga",
+        modeCardio: "Tempo e Calorias",
+        exNameStrengthPh: "Ex: Flexão, Mobilidade de Quadril, Agachamento...",
         exNameCardioPh: "Ex: Corrida na Rua, Bicicleta Ergométrica, Caminhada...",
-        setsPh: "Séries x Reps (ex: 4x12)",
-        weightPh: "Carga (Peso do corpo, 10kg)",
+        setsPh: "Séries x Reps / Tempo (ex: 4x12 ou 3x30s)",
+        weightPh: "Carga / Obs (Peso do corpo, 10kg)",
         durationPh: "Tempo (ex: 30 min)",
         kcalPh: "Gasto calórico (kcal)",
         addBtn: "+ Adicionar ao Treino",
         templatesTitle: "Listas de Treino Fixas (Modelos)",
-        templateNamePh: "Nome da lista (ex: Treino A, Cardio)",
+        templateNamePh: "Nome da lista (ex: Treino A, Mobilidade)",
         saveTemplateBtn: "Salvar Dia",
         applyTemplateBtn: "Usar em",
         noTemplates: "Monte os exercícios do dia acima e salve como lista fixa para repetir em qualquer dia.",
@@ -714,6 +731,7 @@
         groups: [
           "Peito", "Costas", "Ombros", "Bíceps", "Tríceps",
           "Quadríceps", "Posterior e Glúteos", "Panturrilha", "Abdômen / Core",
+          "Mobilidade / Alongamento",
           "Caminhada", "Corrida", "Bicicleta Ergométrica", "Boxe / Lutas", "Cardio / HIIT"
         ],
         emptyList: "Nenhum exercício neste dia. Adicione acima ou aplique uma lista salva!",
@@ -787,7 +805,6 @@
       }
     }
 
-    // Auth & Realtime Cloud Sync
     window.handleAuthClick = async function () {
       const t = I18N[state.lang];
       if (currentUser) {
@@ -826,14 +843,12 @@
             renderAll();
             isRemoteUpdate = false;
           } else {
-            // First login: push any existing local device data to the cloud
             await saveState();
           }
         });
       }
     });
 
-    // Audio Beep
     window.playBeep = function () {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -852,7 +867,6 @@
       } catch (e) {}
     };
 
-    // Rest Timer
     let restSec = 60;
     let restInterval = null;
 
@@ -881,7 +895,6 @@
       restInterval = null;
     };
 
-    // Session Stopwatch
     let sessionRunning = false;
     let sessionSec = 0;
     let sessionStartStr = "--";
@@ -998,8 +1011,16 @@
 
     window.toggleFormMode = function () {
       const t = I18N[state.lang];
-      const groupIdx = Number(document.getElementById("exGroup").value) || 0;
-      const isCardio = groupIdx >= CARDIO_START_INDEX;
+      const rawVal = document.getElementById("exGroup").value;
+      const isCustom = rawVal === "CUSTOM";
+      const customMode = document.getElementById("exCustomMode").value;
+
+      document.getElementById("exCustomGroup").style.display = isCustom ? "block" : "none";
+      document.getElementById("exCustomMode").style.display = isCustom ? "block" : "none";
+
+      const isCardio = isCustom
+        ? customMode === "cardio"
+        : Number(rawVal) >= CARDIO_START_INDEX;
 
       document.getElementById("exName").placeholder = isCardio ? t.exNameCardioPh : t.exNameStrengthPh;
       document.getElementById("exSetsReps").style.display = isCardio ? "none" : "block";
@@ -1011,8 +1032,16 @@
     window.addExercise = async function () {
       const name = document.getElementById("exName").value.trim();
       if (!name) return;
-      const groupIdx = Number(document.getElementById("exGroup").value) || 0;
-      const isCardio = groupIdx >= CARDIO_START_INDEX;
+
+      const rawVal = document.getElementById("exGroup").value;
+      const isCustom = rawVal === "CUSTOM";
+      const customGroupName = isCustom
+        ? (document.getElementById("exCustomGroup").value.trim() || "Custom")
+        : "";
+      const groupIdx = isCustom ? -1 : (Number(rawVal) || 0);
+      const isCardio = isCustom
+        ? document.getElementById("exCustomMode").value === "cardio"
+        : groupIdx >= CARDIO_START_INDEX;
 
       const setsReps = isCardio ? "" : (document.getElementById("exSetsReps").value.trim() || "3x12");
       const weight = isCardio ? "" : (document.getElementById("exWeight").value.trim() || "Bodyweight");
@@ -1024,6 +1053,7 @@
         id: Date.now(),
         name,
         groupIdx,
+        customGroup: customGroupName,
         isCardio,
         setsReps,
         weight,
@@ -1076,10 +1106,11 @@
       const input = document.getElementById("templateNameInput");
       const name = input.value.trim() || `${t.fullDays[state.selectedDay]} List`;
 
-      const clonedItems = dayItems.map(({ name, groupIdx, isCardio, setsReps, weight, duration, calories }) => ({
+      const clonedItems = dayItems.map(({ name, groupIdx, customGroup, isCardio, setsReps, weight, duration, calories }) => ({
         name,
-        groupIdx,
-        isCardio: Boolean(isCardio || groupIdx >= CARDIO_START_INDEX),
+        groupIdx: groupIdx ?? 0,
+        customGroup: customGroup || "",
+        isCardio: Boolean(isCardio || (groupIdx >= CARDIO_START_INDEX)),
         setsReps: setsReps || "",
         weight: weight || "",
         duration: duration || "",
@@ -1199,6 +1230,15 @@
       renderWorkouts();
     };
 
+    function getItemGroupLabel(item, t) {
+      if (item.customGroup) return item.customGroup;
+      return t.groups[item.groupIdx] || t.groups[0];
+    }
+
+    function getItemFilterKey(item) {
+      return item.customGroup ? `CUSTOM:${item.customGroup}` : String(item.groupIdx);
+    }
+
     function renderHeader() {
       const t = I18N[state.lang];
       document.getElementById("btnLangEn").classList.toggle("active", state.lang === "en");
@@ -1239,11 +1279,20 @@
       document.getElementById("btnSessionFinish").textContent = t.finish;
       document.getElementById("lblAddExercise").textContent = t.addExercise;
       document.getElementById("selectedDayLabel").textContent = t.fullDays[state.selectedDay];
+      document.getElementById("exCustomGroup").placeholder = t.customGroupPh;
       document.getElementById("exSetsReps").placeholder = t.setsPh;
       document.getElementById("exWeight").placeholder = t.weightPh;
       document.getElementById("exDuration").placeholder = t.durationPh;
       document.getElementById("exCalories").placeholder = t.kcalPh;
       document.getElementById("btnAddEx").textContent = t.addBtn;
+
+      const customModeSelect = document.getElementById("exCustomMode");
+      const prevCustomMode = customModeSelect.value || "strength";
+      customModeSelect.innerHTML = `
+        <option value="strength">${t.modeStrength}</option>
+        <option value="cardio">${t.modeCardio}</option>
+      `;
+      customModeSelect.value = prevCustomMode;
 
       document.getElementById("lblTemplatesTitle").textContent = t.templatesTitle;
       document.getElementById("templateNameInput").placeholder = t.templateNamePh;
@@ -1271,7 +1320,9 @@
 
       const exGroup = document.getElementById("exGroup");
       const currentVal = exGroup.value || "0";
-      exGroup.innerHTML = t.groups.map((g, i) => `<option value="${i}">${g}</option>`).join("");
+      exGroup.innerHTML =
+        t.groups.map((g, i) => `<option value="${i}">${g}</option>`).join("") +
+        `<option value="CUSTOM">➕ ${t.customOption}</option>`;
       exGroup.value = currentVal;
       window.toggleFormMode();
 
@@ -1298,9 +1349,18 @@
           .join("");
       }
 
+      const allDayItems = state.exercises[state.selectedDay] || [];
+      const customGroupsInDay = [...new Set(allDayItems.filter((x) => x.customGroup).map((x) => x.customGroup))];
+
       const chips = document.getElementById("groupFilterChips");
       chips.innerHTML =
         `<button class="chip ${state.filterGroup === "ALL" ? "active" : ""}" onclick="setFilterGroup('ALL')">${t.allGroups}</button>` +
+        customGroupsInDay
+          .map((cg) => {
+            const key = `CUSTOM:${cg}`;
+            return `<button class="chip ${state.filterGroup === key ? "active" : ""}" onclick="setFilterGroup('${key.replace(/'/g, "\\'")}')">${cg}</button>`;
+          })
+          .join("") +
         t.groups
           .map(
             (g, i) =>
@@ -1308,7 +1368,6 @@
           )
           .join("");
 
-      const allDayItems = state.exercises[state.selectedDay] || [];
       const doneCount = allDayItems.filter((x) => x.done).length;
       const pct = allDayItems.length ? Math.round((doneCount / allDayItems.length) * 100) : 0;
       document.getElementById("progressText").textContent = `${doneCount}/${allDayItems.length} (${pct}%)`;
@@ -1317,7 +1376,7 @@
       const filtered =
         state.filterGroup === "ALL"
           ? allDayItems
-          : allDayItems.filter((x) => String(x.groupIdx) === state.filterGroup);
+          : allDayItems.filter((x) => getItemFilterKey(x) === state.filterGroup);
 
       const listEl = document.getElementById("exerciseList");
       if (filtered.length === 0) {
@@ -1327,7 +1386,7 @@
 
       listEl.innerHTML = filtered
         .map((item) => {
-          const isCardioItem = item.isCardio || item.groupIdx >= CARDIO_START_INDEX;
+          const isCardioItem = Boolean(item.isCardio);
           const detailsTags = isCardioItem
             ? `
               ${item.duration ? `<span class="tag">⏱️ ${item.duration}</span>` : ""}
@@ -1344,7 +1403,7 @@
               <div class="ex-body">
                 <div class="ex-name">${item.name}</div>
                 <div class="ex-tags">
-                  <span class="tag tag-orange">${t.groups[item.groupIdx] || t.groups[0]}</span>
+                  <span class="tag tag-orange">${getItemGroupLabel(item, t)}</span>
                   ${detailsTags}
                 </div>
               </div>
