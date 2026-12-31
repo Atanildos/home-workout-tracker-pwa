@@ -26,13 +26,4 @@ A mobile-first **Progressive Web App (PWA)** designed to organize home workouts,
 
 In addition to the PWA frontend hosted on GitHub Pages with Firebase authentication and cross-device sync, this repository includes a REST API built with **FastAPI** to manage workout sessions, body weight progression, calorie tracking, and consecutive-day streak analytics.
 
-## Project Structure
 
-```text
-home-workout-tracker-pwa/
-├── backend/
-│   ├── main.py
-│   └── requirements.txt
-├── index.html
-├── manifest.json
-└── sw.js
